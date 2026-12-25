@@ -1,0 +1,7 @@
+.photo{height:240px;border-radius:16px;background:radial-gradient(ellipse at 50% 90%,#15262326,transparent 43%),linear-gradient(155deg,color-mix(in srgb,var(--tone) 20%,white),#f4f5f2);display:flex;align-items:center;justify-content:center}
+.back,.front{height:185px;width:94px;border-radius:17px;position:relative;box-shadow:inset 1px 1px 3px white,0 10px 14px #162c3c30}
+.back{background:linear-gradient(118deg,#ffffff99,transparent 50%,#0002),var(--tone);border:1px solid #0003;transform:rotate(-10deg);padding:8px;display:grid;grid-template-columns:24px 24px;grid-template-rows:24px 24px;gap:3px}
+.back i{border-radius:50%;background:radial-gradient(circle at 60% 40%,#6980a4,#111725 28%,#05070d 54%,#545255 57%,#101314 67%,white);box-shadow:0 1px 3px #0006}
+.back i:nth-child(2){transform:translateY(13px)}
+.front{margin-left:-28px;transform:rotate(9deg);border:4px solid #1e1f24;background:radial-gradient(ellipse at 100% 23%,#121832 17%,var(--tone) 47%,#fff 48%,transparent 49%),radial-gradient(ellipse at 0 80%,#121832,var(--tone) 50%,#121832 52%)}
+.front:before{content:'';position:absolute;left:30%;top:5px;width:40%;height:8px;border-radius:12px;background:#101013}

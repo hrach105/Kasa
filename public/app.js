@@ -30,7 +30,11 @@ function route(){$('#sidebar').classList.remove('open');const next=location.hash
 function heading(title,sub,action=''){return '<div class="heading"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+action+'</div>';}
 const newBtn='<button class="btn primary" data-action="create">＋ Նոր խնայատուփ</button>';
 function cat(b){const c=categories[b.category]||categories.other;return '<span class="category-icon cat-'+esc(b.category)+'" aria-label="'+c.name+'">'+glyph(b.category)+'</span>';}
+let catalog=[];
 function boxCard(b){
+  const phone=catalog.find(p=>p.sku===b.sku);
+  const visual=phone?`<div class="product-preview" style="--tone:${phone.color}" aria-hidden="true"><div class="photo"><div class="back"><i></i><i></i><i></i></div><div class="front"></div></div></div>`:'';
+
   const closed=b.status==='closed';
   const canAdd=b.status==='active' && b.remaining>0;
   const shop=b.sku&&b.available&&!b.remaining;
@@ -39,8 +43,8 @@ function boxCard(b){
   const hint=b.closed_reason==='purchase'?'Գնված է Mobi-ում':closed?'Ընդամենը կուտակել ես':canAdd?freqText(b.frequency)+' մոտ':b.available?'Կարող ես հանել':'Նպատակին հասել ես';
   const value=closed?money(b.saved):canAdd?money(b.suggested):b.available?money(b.balance):'✓';
   return `<article class="saving-card">
-    <div class="card-top">${cat(b)}<span class="status ${b.status}">${b.available?names.ready:names[b.status]}</span></div>
-    <h3>${esc(b.name)}</h3>${b.sku?'<a class="link-btn" href="/store.html#'+esc(b.sku)+'">Mobi · Դիտել ապրանքը ↗</a>':''}
+    ${visual}<div class="card-top">${phone?'<span class="merchant">mobi<i>.</i></span>':cat(b)}<span class="status ${b.status}">${b.available?names.ready:names[b.status]}</span></div>
+    <h3>${esc(b.name)}</h3>${b.sku?'<a class="link-btn" href="/store.html#'+esc(b.sku)+'">Դիտել ապրանքը ↗</a>':''}
     <div class="term">${closed?'Փակվել է '+formatDate(b.closed_at):'Հասանելի է '+formatDate(b.unlock_date)+'-ից'}</div>
     <div class="amount-row"><b>${money(b.saved)}</b><span>/ ${money(b.target)}</span></div>
     <div class="progress"><div style="width:${b.progress}%"></div></div>
@@ -69,14 +73,21 @@ function dashboard(){
     <div class="summary-actions">${newBtn}
     ${ready.length?`<button class="ready-link" data-action="available">Հասանելի է դուրսբերման՝ ${money(available)} →</button>`:'<button class="ready-link" data-page="market">Ընտրել ապրանք →</button>'}</div>
     </section>
-    <div class="section-head"><h2>Իմ խնայատուփերը (${open.length})</h2><button class="link-btn" data-action="all-boxes">Բոլորը →</button></div>
-    <div class="box-grid">${open.length?open.slice(0,3).map(boxCard).join(''):empty('Սկսիր առաջին նպատակից կամ <button class="link-btn" data-page="market">ընտրիր ապրանք</button>')}</div>`+
-  '<div class="lower"><section class="panel"><div class="section-head"><h2>Խնայողությունների ընթացք</h2><span class="term">Վերջին 7 շաբաթը</span></div>'+chart()+'<div class="panel-note">Խնայողությունների պատմությունը՝ շաբաթական լիցքավորումների ընդհանուր չափը։</div></section><section class="panel"><div class="section-head"><h2>Վերջին գործարքները</h2><button class="link-btn" data-page="history">Բոլորը →</button></div>'+(state.transactions.length?state.transactions.slice(0,4).map(tx).join(''):empty('Դեռ գործարքներ չկան։'))+'</section></div>';
+    ${groups(open,true)}`+  '<div class="lower"><section class="panel"><div class="section-head"><h2>Խնայողությունների ընթացք</h2><span class="term">Վերջին 7 շաբաթը</span></div>'+chart()+'<div class="panel-note">Խնայողությունների պատմությունը՝ շաբաթական լիցքավորումների ընդհանուր չափը։</div></section><section class="panel"><div class="section-head"><h2>Վերջին գործարքները</h2><button class="link-btn" data-page="history">Բոլորը →</button></div>'+(state.transactions.length?state.transactions.slice(0,4).map(tx).join(''):empty('Դեռ գործարքներ չկան։'))+'</section></div>';
+}
+function groups(items,preview=false){
+  if(!items.length)return empty(preview?'Սկսիր առաջին նպատակից կամ <button class="link-btn" data-page="market">ընտրիր ապրանք</button>':'Այս բաժնում խնայատուփեր չկան։');
+  return [true,false].map(shop=>{
+    const list=items.filter(b=>Boolean(b.sku)===shop);
+    if(!list.length)return '';
+    const link=preview&&list.length>3?'<button class="link-btn" data-action="all-boxes">Բոլորը →</button>':shop?'<a class="link-btn" href="/store.html">Խանութ ↗</a>':'';
+    return `<section class="goal-group"><div class="section-head"><h2>${shop?'Իմ գնումները':'Իմ նպատակները'} (${list.length})</h2>${link}</div><div class="box-grid">${(preview?list.slice(0,3):list).map(boxCard).join('')}</div></section>`;
+  }).join('');
 }
 function boxes(){
   const filters={all:'Բոլորը',active:'Ակտիվ',available:'Հասանելի',closed:'Փակված'};
   const filtered=state.boxes.filter(b=>boxFilter==='all'||(boxFilter==='available'?b.available:b.status===boxFilter));
-  return heading('Իմ խնայատուփերը','Ստեղծիր նպատակ, ընտրիր ժամկետ և հետևիր առաջընթացին։',newBtn)+'<div class="filters">'+Object.entries(filters).map(([key,label])=>'<button class="chip '+(key===boxFilter?'active':'')+'" data-box-filter="'+key+'">'+label+'</button>').join('')+'</div><div class="box-grid">'+(filtered.length?filtered.map(boxCard).join(''):empty('Այս բաժնում խնայատուփեր չկան։'))+'</div>';
+  return heading('Իմ խնայատուփերը','Ստեղծիր նպատակ, ընտրիր ժամկետ և հետևիր առաջընթացին։',newBtn)+'<div class="filters">'+Object.entries(filters).map(([key,label])=>'<button class="chip '+(key===boxFilter?'active':'')+'" data-box-filter="'+key+'">'+label+'</button>').join('')+'</div>'+groups(filtered);
 }
 function history(){
   const filters={all:'Բոլորը',deposit:'Լիցքավորում',out:'Դուրսբերում'};
@@ -199,6 +210,7 @@ request('/api/me').then(async ({user})=>{
   if(!user)return location.replace('/?login=1');
   $('.user strong').textContent=user.name;
   $('.avatar').textContent=user.name[0].toUpperCase();
+  catalog=await request("/api/phones").catch(()=>[]);
   await refresh();
   const params=new URLSearchParams(location.search);
   if(params.has('done')){
