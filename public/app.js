@@ -1,3 +1,5 @@
+const glyphs={"tech": "M6 2h12v20H6zM11 19h2", "travel": "M2 11l20-9-9 20-2-9zM11 13L22 2", "home": "M3 10l9-8 9 8v11H3zM9 21v-8h6v8", "car": "M3 17v-6l3-7h12l3 7v6H3zM3 11h18M6 14h2m8 0h2M5 17v3m14-3v3", "gift": "M3 7h18v5H3zM5 12v9h14v-9M12 7v14M12 7C1 7 8-4 12 7C16-4 23 7 12 7", "other": "M12 3v18M3 12h18", "dashboard": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", "boxes": "M2 6h18v14H2zM2 6l15-4v4M21 11h-6v4h6z", "history": "M3 7h18l-5-5M21 17H3l5 5", "market": "M3 9l2-6h14l2 6H3zM5 9v12h14V9M10 21v-7h4v7", "settings": "M12 3a9 9 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0"};
+const glyph=k=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyphs[k]+'"/></svg>';
 const $=s=>document.querySelector(s);
 const content=$('#content'), dialog=$('#dialog');
 const categories={tech:{name:'Տեխնիկա',icon:'▣'},travel:{name:'Ճանապարհորդություն',icon:'✈'},home:{name:'Տուն',icon:'⌂'},car:{name:'Մեքենա',icon:'◆'},gift:{name:'Նվեր',icon:'🎁'},other:{name:'Այլ նպատակ',icon:'◎'}};
@@ -27,7 +29,7 @@ function go(next){location.hash=next;$('#sidebar').classList.remove('open');}
 function route(){$('#sidebar').classList.remove('open');const next=location.hash.slice(1);window.scrollTo(0,0);page=Object.hasOwn(pages,next)?next:'dashboard';render();}
 function heading(title,sub,action=''){return '<div class="heading"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+action+'</div>';}
 const newBtn='<button class="btn primary" data-action="create">＋ Նոր խնայատուփ</button>';
-function cat(b){const c=categories[b.category]||categories.other;return '<span class="category-icon cat-'+esc(b.category)+'" aria-label="'+c.name+'">'+c.icon+'</span>';}
+function cat(b){const c=categories[b.category]||categories.other;return '<span class="category-icon cat-'+esc(b.category)+'" aria-label="'+c.name+'">'+glyph(b.category)+'</span>';}
 function boxCard(b){
   const closed=b.status==='closed';
   const canAdd=b.status==='active' && b.remaining>0;
@@ -83,14 +85,14 @@ function history(){
 }
 const products=[{name:'Սմարթֆոն',price:450000,category:'tech',shop:'Տեխնիկայի խանութ',icon:'📱'},{name:'Ճանապարհորդություն',price:300000,category:'travel',shop:'Տուրիստական գործակալություն',icon:'✈️'},{name:'Հարմարավետ բազմոց',price:280000,category:'home',shop:'Կահույքի խանութ',icon:'🛋️'},{name:'Նոթբուք',price:500000,category:'tech',shop:'Տեխնիկայի խանութ',icon:'💻'},{name:'Ավտոմեքենայի սպասարկում',price:120000,category:'car',shop:'Ավտոսպասարկման կենտրոն',icon:'🚗'},{name:'Նվերների հավաքածու',price:60000,category:'gift',shop:'Նվերների խանութ',icon:'🎁'}];
 function market(){
-  return heading('Նպատակային գնումներ','Ընտրիր՝ ինչի համար ես խնայում։','<a class="btn primary" href="/store.html">Mobi խանութ ↗</a>')+'<div class="notice">Ցուցադրական կատալոգ. գները և գործընկերները պայմանական են, իրական գնումներ հասանելի չեն։</div><div class="box-grid">'+products.map((p,i)=>'<article class="market-card"><div class="product-art cat-'+p.category+'">'+p.icon+'</div><p>'+p.shop+'</p><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div><button class="btn primary full" data-action="product" data-id="'+i+'">Կուտակել KASA-ով</button></article>').join('')+'</div>';
+  return heading('Նպատակային գնումներ','Ընտրիր՝ ինչի համար ես խնայում։','<a class="btn primary" href="/store.html">Mobi խանութ ↗</a>')+'<div class="notice">Ցուցադրական կատալոգ. գները և գործընկերները պայմանական են, իրական գնումներ հասանելի չեն։</div><div class="box-grid">'+products.map((p,i)=>'<article class="market-card"><div class="product-art cat-'+p.category+'">'+glyph(p.category)+'</div><p>'+p.shop+'</p><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div><button class="btn primary full" data-action="product" data-id="'+i+'">Կուտակել KASA-ով</button></article>').join('')+'</div>';
 }
 function settings(){
   return heading('Կարգավորումներ','Փորձարկիր KASA-ի ֆինանսական հոսքերը առանց իրական վճարումների։')+
   '<div class="notice">Տվյալները պահվում են այս համակարգչի SQLite բազայում։ Բանկային հաշիվներ, քարտեր և իրական դրամական միջոցներ չեն օգտագործվում։</div><div class="settings-grid"><section class="panel"><h2>Փորձնական ամսաթիվ</h2><p>Փոխիր սիմուլյացիայի օրը՝ ստուգելու ժամկետի ավարտը, 7-օրյա պատուհանը և դուրսբերումը։</p><form id="dateForm"><div class="field"><label for="demoDate">Ընթացիկ ամսաթիվ</label><input type="date" id="demoDate" name="date" required value="'+state.today+'"></div><button class="btn primary" type="submit">Փոխել ամսաթիվը</button><button class="btn secondary" type="button" data-action="advance-date">＋ 30 օր</button></form></section><section class="panel"><h2>Demo տվյալների մաքրում</h2><p>Ջնջում է բոլոր ներկայիս փորձնական խնայատուփերն ու գործարքները այս հաշվից։</p><button class="btn danger" data-action="reset">Մաքրել տվյալները</button></section><section class="panel"><h2>Բանկային ինտեգրում</h2><p>Այս պահին օգտագործվում է տեղական DemoBank adapter։ Հետագա փուլում այն պետք է փոխարինվի բանկի հաստատված API ինտեգրմամբ։</p><span class="status active">Demo · offline</span></section></div>';
 }
 function render(){
-  $('#main-nav').innerHTML=Object.entries(pages).map(([key,[icon,label]])=>'<button data-page="'+key+'" class="'+(key===page?'active':'')+'" '+(key===page?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>').join('');
+  $('#main-nav').innerHTML=Object.entries(pages).map(([key,[icon,label]])=>'<button data-page="'+key+'" class="'+(key===page?'active':'')+'" '+(key===page?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+glyph(key)+'</span>'+label+'</button>').join('');
   $('#top-page').textContent=pages[page][1];
   if(!state)return;
   $('#demo-today').textContent=formatDate(state.today);

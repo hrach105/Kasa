@@ -30,3 +30,15 @@ summary{cursor:pointer;padding:8px 0}
 .section-head h2{font-size:16px}
 .card-actions button,.btn{min-height:44px}
 }
+:root{--bg:#f5f7fa;--ink:#102541;--green:#097769;--green-dark:#075e57;--line:#dfe6ed;--muted:#576b7d;--radius:13px;--shadow:0 6px 22px #10254108}
+.brand{letter-spacing:-1px;font:bold 26px Arial;color:#102541}
+.brand:before{content:"";width:29px;height:29px;background:linear-gradient(135deg,#169886,#075765);clip-path:polygon(0 0,25% 0,25% 43%,68% 0,100% 0,52% 49%,100% 100%,66% 100%,25% 57%,25% 100%,0 100%)}
+.summary{background:radial-gradient(ellipse at 95% 110%,#125967,transparent 57%),linear-gradient(115deg,#0b1c35,#112f4b)}
+.summary .btn{background:#91e4d1;color:#0c3440}
+.btn,.icon-btn,#main-nav button{border-radius:9px}
+#main-nav button.active,.btn.subtle,.status.active,.category-icon,.product-art{background:#e5f5f2;color:#086659}
+.product-art svg{width:52px;height:52px;stroke-width:1.2}
+.nav-icon,.category-icon{display:grid;place-items:center}
+.saving-card,.panel,.market-card{box-shadow:none}
+.balance,.amount-row,.plan{font-variant-numeric:tabular-nums}
+.balance-note{color:#d1dee8}

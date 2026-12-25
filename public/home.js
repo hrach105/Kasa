@@ -30,7 +30,7 @@ function openForm(create,path='/dashboard.html'){
 $('#switch').onclick=()=>openForm(!register,destination);
 $('#close').onclick=()=>modal.close();
 $('#login').onclick=()=>openForm(false);
-$('#register').onclick=$('#start').onclick=()=>openForm(true);
+$('#register').onclick=()=>openForm(true);
 calc.onsubmit=e=>{
   e.preventDefault();
   openForm(true,'/dashboard.html?'+new URLSearchParams(new FormData(calc)));
@@ -56,3 +56,5 @@ if(params.has('sku')){
 }
 if(user)$('#account').innerHTML='<a class="primary" href="/dashboard.html">Իմ էջը →</a>';
 else if(location.search==='?login=1')openForm(false);
+
+

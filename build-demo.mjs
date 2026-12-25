@@ -11,7 +11,6 @@ for(const file of readdirSync('public')){
  if(file==='home.js')s=s.slice(0,s.indexOf('function openForm'))+`
  const params=new URLSearchParams(location.search);
  if(params.has('sku'))location.replace('/dashboard.html?'+params);
- $('#start').onclick=()=>location.assign('/dashboard.html');
  calc.onsubmit=e=>{e.preventDefault();location.assign('/dashboard.html?'+new URLSearchParams(new FormData(calc)))};
  `;
  if(file==='dashboard.html')s=s.replace('>Ելք<','>Գլխավոր<').replace('Բոլոր գործարքները վիրտուալ են։','Տվյալները միայն այս բրաուզերում են։');
