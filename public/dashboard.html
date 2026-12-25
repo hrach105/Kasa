@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f8f5">
+<title>KASA — Խնայիր նպատակով</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/"><span class="brandmark">k<span>.</span></span><span>KASA<span class="brand-sub">ԽՆԱՅԻՐ ՆՊԱՏԱԿՈՎ</span></span></a>
+    <div class="menu-label">ՀԻՄՆԱԿԱՆ</div>
+    <nav id="main-nav"></nav>
+    <div class="sidebar-foot">
+      <div class="demo-label"><span class="demo-dot"></span> Փորձնական միջավայր</div>
+      <div class="sidebar-note">Բոլոր գործարքները վիրտուալ են։</div>
+      <div class="user"><div class="avatar"></div><div><strong></strong><small>Փորձնական հաշիվ</small></div></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-title"><button id="menu-toggle" class="icon-btn mobile" aria-label="Բացել մենյուն">☰</button><span id="top-page">Գլխավոր</span></div>
+      <div class="top-actions"><span id="demo-today" class="today"></span><button class="icon-btn" id="settings-shortcut" aria-label="Կարգավորումներ">⚙</button><button id="logout" class="link-btn">Ելք</button></div>
+    </header>
+    <div id="content" class="content"><p class="loading">Բեռնվում է…</p></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

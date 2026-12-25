@@ -1,0 +1,29 @@
+<!doctype html><html lang="hy"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KASA · Հաշվիչ</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/shop.css">
+<main class="plan"><button id="close" aria-label="Փակել">×</button><small>KASA · MOBI</small>
+<h2>Բեռնվում է…</h2><b></b><form hidden>
+<label>Կուտակման ժամկետ<select><option value="1">1 ամիս</option><option value="3">3 ամիս</option><option value="6" selected>6 ամիս</option><option value="12">1 տարի</option></select></label>
+<div class="result">Շաբաթական մոտ <output></output></div>
+<a target="_top" class="primary">Շարունակել KASA-ում →</a>
+<p>Փորձնական գին։ Իրական վճարում չի կատարվում։</p></form></main>
+<script type="module">
+const $=s=>document.querySelector(s);
+$('#close').onclick=()=>parent.postMessage('kasa-close','*');
+const phones=await (await fetch('/api/phones')).json();
+const phone=phones.find(p=>p.sku===new URLSearchParams(location.search).get('sku'));
+$('h2').textContent=phone?.name||'Ապրանքը չի գտնվել։';
+if(phone){
+  $('form').hidden=false;
+  $('b').textContent=phone.price.toLocaleString('en-US')+' ֏';
+  function update(){
+    const term=Number($('select').value);
+    const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Yerevan',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const start=new Date(date+'T00:00:00Z'),end=new Date(start);
+    end.setUTCDate(1);end.setUTCMonth(end.getUTCMonth()+term);
+    end.setUTCDate(Math.min(start.getUTCDate(),new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0)).getUTCDate()));
+    $('output').textContent=Math.ceil(phone.price/Math.ceil((end-start)/604800000)).toLocaleString('en-US')+' ֏';
+    $('a').href='/?sku='+phone.sku+'&term='+term;
+  }
+  $('select').onchange=update;update();
+}
+</script></html>

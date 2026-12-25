@@ -1,0 +1,34 @@
+<!doctype html><html lang="hy"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Փորձնական բանկ · KASA</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/shop.css">
+<style>main{max-width:480px;margin:5vh auto}section{background:white;border-radius:24px;padding:6%}h2{font-size:24px;overflow-wrap:anywhere}button,a{display:block;width:100%;margin-top:16px;text-align:center}output{font-size:28px}</style>
+<main><section><small>ՓՈՐՁՆԱԿԱՆ ԲԱՆԿ</small><h2>Գործարքի հաստատում</h2>
+<div hidden id="info"><div class="result"><b></b><output></output></div>
+<p>Սա բանկի աշխատանքի սիմուլյացիա է։ Իրական գումար չի փոխանցվի։</p>
+<button class="primary" id="confirm">Հաստատել</button><button id="cancel">Չեղարկել</button></div>
+<div role="alert"></div><a hidden href="/dashboard.html#boxes">Վերադառնալ KASA</a></section></main>
+<script type="module">
+const $=s=>document.querySelector(s);
+const token=location.hash.slice(1);
+async function send(action){
+ const r=await fetch('/api/bank/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+ const data=await r.json();
+ if(!r.ok)throw Error(data.error);
+ return data;
+}
+function error(e){$('#info').hidden=true;$('a').hidden=false;$('[role=alert]').textContent=e.message}
+try{
+ const op=await send('view');
+ $('h2').textContent={deposit:'Խնայատուփի լիցքավորում',withdraw:'Գումարի դուրսբերում','early-close':'Վաղաժամկետ փակում',purchase:'Վճարում Mobi խանութին'}[op.kind];
+ $('b').textContent=op.name;
+ $('output').textContent=op.amount.toLocaleString('en-US')+' ֏';
+ $('#info').hidden=false;
+ for(const button of document.querySelectorAll('button'))button.onclick=async()=>{
+   $('#confirm').disabled=$('#cancel').disabled=true;
+   try{
+    await send(button.id);
+    const done=button.id==='cancel'?'cancel':op.kind;
+    location.replace(op.kind==='purchase'&&done==='purchase'?'/store.html?receipt='+token:'/dashboard.html?done='+done+'#boxes');
+   }catch(e){error(e)}
+ };
+}catch(e){error(e)}
+</script></html>

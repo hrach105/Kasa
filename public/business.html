@@ -1,0 +1,36 @@
+<!doctype html><html lang="hy"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KASA Business · Mobi</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/shop.css">
+<header><a class="logo" href="/">KASA<i>.</i></a><a href="store.html">Mobi խանութ ↗</a></header>
+<main><small>KASA BUSINESS　 /　 MOBI</small><h1>Կուտակման փուլեր</h1>
+<p>Ցուցադրական օրինակ՝ հորինված տվյալներով։ Հաճախորդների հաշիվներին կապ չկա։</p>
+<div class="panels">
+<section><label>Հեռախոս<select id="model"></select></label>
+<h3 id="count"></h3><div id="bars"></div><p>Յուրաքանչյուր խումբ ցույց է տալիս, թե գնորդները գնի որ մասն են արդեն կուտակել։</p></section>
+<section><small>ԱՌԱՋԱՐԿԻ ՆԱԽԱԴԻՏՈՒՄ</small><h3>Փորձարկիր զեղչը</h3>
+<label>Զեղչ<select id="discount"><option>5%</option><option selected>10%</option><option>15%</option><option>20%</option><option>25%</option></select></label>
+<div class="result" aria-live="polite"><s></s><output></output><div id="reach"></div></div>
+<p>Հաշվում ենք՝ քանի գնորդ արդեն կկարողանար գնել զեղչված գնով։ Որևէ մեկին հաղորդագրություն չի ուղարկվում։</p></section></div>
+<details><summary>Ինչպե՞ս ավելացնել կոճակը խանութում</summary><p>Տեղական փորձարկման համար տեղադրիր այս կոդը ընտրված ապրանքի էջում։ KASA-ի սերվերը պետք է աշխատի նույն համակարգչում։</p><pre></pre><button class="primary" id="copy">Պատճենել կոդը</button></details>
+<footer>Կուտակման ավարտը դեռ չի նշանակում, որ գնում է կատարվել։</footer></main>
+<script type="module">
+const $=s=>document.querySelector(s);
+const phones=await (await fetch('/api/phones')).json();
+const samples={iris:[42,33,28,17,8],nova:[31,23,14,19,11],luna:[22,28,19,14,6]};
+const labels=['0–24%','25–49%','50–74%','75–99%','100%'];
+$('#model').innerHTML=phones.map(p=>'<option>'+p.name+'</option>').join('');
+function render(){
+ const p=phones[$('#model').selectedIndex],counts=samples[p.sku];
+ const buyers=counts.flatMap((n,i)=>Array.from({length:n},(_,j)=>Math.min(100,i*25+Math.floor(j*25/n))));
+ $('#count').textContent=buyers.length+' գնորդ';
+ $('#bars').innerHTML=counts.map((n,i)=>`<div class="row"><span>${labels[i]}</span><div><i style="width:${100*n/Math.max(...counts)}%"></i></div><b>${n}</b></div>`).join('');
+ const discount=parseInt($('#discount').value);
+ $('s').textContent=p.price.toLocaleString('en-US')+' ֏';
+ $('output').textContent=(p.price*(100-discount)/100).toLocaleString('en-US')+' ֏';
+ const reach=buyers.filter(v=>v>=100-discount).length;
+ $('#reach').textContent=reach+' գնորդի կուտակած գումարը կբավականացնի։ Զեղչի շնորհիվ՝ ևս '+(reach-counts[4])+' գնորդ։';
+ $('pre').textContent='<div data-kasa="'+p.sku+'"></div>\n<script src="'+location.origin+'/widget.js"><\/script>';
+ $('#copy').textContent='Պատճենել կոդը';
+}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pre').textContent);$('#copy').textContent='Պատճենված է ✓'}catch{$('#copy').textContent='Ընտրիր և պատճենիր վերևի կոդը'}};
+$('#model').onchange=$('#discount').onchange=render;render();
+</script></html>

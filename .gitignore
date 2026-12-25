@@ -1,0 +1,11 @@
+data/
+node_modules/
+.env
+*.log
+
+.env.*
+*.sqlite*
+*.db
+*.pem
+*.key
+supabase/.temp/

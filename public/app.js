@@ -1,0 +1,217 @@
+const $=s=>document.querySelector(s);
+const content=$('#content'), dialog=$('#dialog');
+const categories={tech:{name:'Տեխնիկա',icon:'▣'},travel:{name:'Ճանապարհորդություն',icon:'✈'},home:{name:'Տուն',icon:'⌂'},car:{name:'Մեքենա',icon:'◆'},gift:{name:'Նվեր',icon:'🎁'},other:{name:'Այլ նպատակ',icon:'◎'}};
+const pages={dashboard:['◉','Գլխավոր'],boxes:['▤','Խնայատուփեր'],history:['⇄','Գործարքներ'],market:['▧','Ապրանքներ'],settings:['⚙','Կարգավորումներ']};
+const names={active:'Ակտիվ',ready:'Հասանելի է',expired:'Ժամկետն անցել է',closed:'Փակված'};
+const typeNames={deposit:'Լիցքավորում',withdrawal:'Դուրսբերում',early_close:'Վաղաժամկետ փակում'};
+const money=n=>Number(n).toLocaleString('en-US')+' ֏';
+const months='հնվ փտվ մրտ ապր մյս հնս հլս օգս սեպ հոկ նոյ դեկ'.split(' ');
+function shortDate(d){const [,m,n]=d.split('-');return Number(n)+' '+months[Number(m)-1];}
+const formatDate=d=>shortDate(d)+' '+d.slice(0,4);
+const termText=n=>n===12?'1 տարի':n+' ամիս';
+const freqText=f=>f==='weekly'?'Շաբաթական':'Օրական';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+const month=(d,n)=>{const x=new Date(d+'T00:00:00Z');let k=x.getUTCDate();x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()+n);x.setUTCDate(Math.min(k,new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate()));return x.toISOString().slice(0,10);};
+let state=null, page='dashboard', boxFilter='all', historyFilter='all';
+let toastTimer;
+async function request(path,body){
+  const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const res=await fetch(path,options);
+  if(res.status===401)location.replace('/?login=1');
+  const data=await res.json();if(!res.ok)throw Error(data.error||'Գործողությունը չկատարվեց։');return data;
+}
+async function refresh(){state=await request('/api/state');render();}
+function toast(message,err=false){const el=$('#toast');el.textContent=message;el.className='show'+(err?' error-toast':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',3500);}
+function go(next){location.hash=next;$('#sidebar').classList.remove('open');}
+function route(){$('#sidebar').classList.remove('open');const next=location.hash.slice(1);window.scrollTo(0,0);page=Object.hasOwn(pages,next)?next:'dashboard';render();}
+function heading(title,sub,action=''){return '<div class="heading"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+action+'</div>';}
+const newBtn='<button class="btn primary" data-action="create">＋ Նոր խնայատուփ</button>';
+function cat(b){const c=categories[b.category]||categories.other;return '<span class="category-icon cat-'+esc(b.category)+'" aria-label="'+c.name+'">'+c.icon+'</span>';}
+function boxCard(b){
+  const closed=b.status==='closed';
+  const canAdd=b.status==='active' && b.remaining>0;
+  const shop=b.sku&&b.available&&!b.remaining;
+  const action=shop?'buy':canAdd?'deposit':b.available?'withdraw':'details';
+  const label=shop?'Գնել Mobi-ում':canAdd?'＋ Ավելացնել':b.available?(b.balance?'Հանել գումարը':'Փակել'):'Մանրամասներ';
+  const hint=b.closed_reason==='purchase'?'Գնված է Mobi-ում':closed?'Ընդամենը կուտակել ես':canAdd?freqText(b.frequency)+' մոտ':b.available?'Կարող ես հանել':'Նպատակին հասել ես';
+  const value=closed?money(b.saved):canAdd?money(b.suggested):b.available?money(b.balance):'✓';
+  return `<article class="saving-card">
+    <div class="card-top">${cat(b)}<span class="status ${b.status}">${b.available?names.ready:names[b.status]}</span></div>
+    <h3>${esc(b.name)}</h3>${b.sku?'<a class="link-btn" href="/store.html#'+esc(b.sku)+'">Mobi · Դիտել ապրանքը ↗</a>':''}
+    <div class="term">${closed?'Փակվել է '+formatDate(b.closed_at):'Հասանելի է '+formatDate(b.unlock_date)+'-ից'}</div>
+    <div class="amount-row"><b>${money(b.saved)}</b><span>/ ${money(b.target)}</span></div>
+    <div class="progress"><div style="width:${b.progress}%"></div></div>
+    <div class="progress-info"><span>${b.progress}%</span><span>${closed?'Կուտակված':b.remaining?'Մնում է '+money(b.remaining):'Հավաքված է'}</span></div>
+    <div class="plan"><span>${hint}</span><strong>${value}</strong></div>
+    <div class="card-actions"><button class="btn ${b.available?'primary':'subtle'}" data-action="${action}" data-id="${b.id}">${label}</button>
+    ${action==='details'?'':`<button class="btn secondary details" data-action="details" data-id="${b.id}" aria-label="Մանրամասներ">···</button>`}</div></article>`;
+}
+function tx(t){const out=t.type!=='deposit';return '<div class="transaction"><span class="tx-icon '+(out?'out':'')+'">'+(out?'↗':'↙')+'</span><div class="tx-info"><b>'+esc(t.name)+'</b><small>'+(t.type==='withdrawal'&&t.closed_reason==='purchase'?'Գնում · Mobi':typeNames[t.type])+' · '+formatDate(t.date)+'</small></div><span class="tx-amount '+(out?'out':'')+'">'+(out?'−':'+')+money(t.amount)+'</span></div>';}
+const empty=text=>'<div class="empty">'+text+'</div>';
+function chart(){
+  const weeks=Array.from({length:7},(_,i)=>{const end=day(state.today,-(6-i)*7),start=day(end,-6);
+    return {label:shortDate(end),total:state.transactions.filter(t=>t.type==='deposit'&&t.date>=start&&t.date<=end).reduce((s,t)=>s+t.amount,0)};
+  });
+  const max=Math.max(1,...weeks.map(w=>w.total));
+  return '<div class="chart">'+weeks.map(w=>'<div class="chart-col"><div class="chart-bar" style="height:'+Math.max(3,w.total/max*78)+'%" title="'+money(w.total)+'"></div><small>'+esc(w.label)+'</small></div>').join('')+'</div>';
+}
+function dashboard(){
+  const open=state.boxes.filter(b=>b.status!=='closed');
+  const total=open.reduce((sum,b)=>sum+b.balance,0);
+  const ready=open.filter(b=>b.available);
+  const available=ready.reduce((sum,b)=>sum+b.balance,0);
+  return `<section class="balance-card summary">
+    <div><div class="balance-label">Ընդհանուր խնայողություններ</div><div class="balance">${money(total)}</div>
+    <div class="balance-note">Փորձնական հաշիվ · Բանկ միացված չէ</div></div>
+    <div class="summary-actions">${newBtn}
+    ${ready.length?`<button class="ready-link" data-action="available">Հասանելի է դուրսբերման՝ ${money(available)} →</button>`:'<button class="ready-link" data-page="market">Ընտրել ապրանք →</button>'}</div>
+    </section>
+    <div class="section-head"><h2>Իմ խնայատուփերը (${open.length})</h2><button class="link-btn" data-action="all-boxes">Բոլորը →</button></div>
+    <div class="box-grid">${open.length?open.slice(0,3).map(boxCard).join(''):empty('Սկսիր առաջին նպատակից կամ <button class="link-btn" data-page="market">ընտրիր ապրանք</button>')}</div>`+
+  '<div class="lower"><section class="panel"><div class="section-head"><h2>Խնայողությունների ընթացք</h2><span class="term">Վերջին 7 շաբաթը</span></div>'+chart()+'<div class="panel-note">Խնայողությունների պատմությունը՝ շաբաթական լիցքավորումների ընդհանուր չափը։</div></section><section class="panel"><div class="section-head"><h2>Վերջին գործարքները</h2><button class="link-btn" data-page="history">Բոլորը →</button></div>'+(state.transactions.length?state.transactions.slice(0,4).map(tx).join(''):empty('Դեռ գործարքներ չկան։'))+'</section></div>';
+}
+function boxes(){
+  const filters={all:'Բոլորը',active:'Ակտիվ',available:'Հասանելի',closed:'Փակված'};
+  const filtered=state.boxes.filter(b=>boxFilter==='all'||(boxFilter==='available'?b.available:b.status===boxFilter));
+  return heading('Իմ խնայատուփերը','Ստեղծիր նպատակ, ընտրիր ժամկետ և հետևիր առաջընթացին։',newBtn)+'<div class="filters">'+Object.entries(filters).map(([key,label])=>'<button class="chip '+(key===boxFilter?'active':'')+'" data-box-filter="'+key+'">'+label+'</button>').join('')+'</div><div class="box-grid">'+(filtered.length?filtered.map(boxCard).join(''):empty('Այս բաժնում խնայատուփեր չկան։'))+'</div>';
+}
+function history(){
+  const filters={all:'Բոլորը',deposit:'Լիցքավորում',out:'Դուրսբերում'};
+  const rows=state.transactions.filter(t=>historyFilter==='all'||(historyFilter==='out'?t.type!=='deposit':t.type===historyFilter));
+  return heading('Գործարքների պատմություն','Հետևիր բոլոր փորձնական լիցքավորումներին և դուրսբերումներին։')+'<div class="filters">'+Object.entries(filters).map(([key,label])=>'<button class="chip '+(key===historyFilter?'active':'')+'" data-history-filter="'+key+'">'+label+'</button>').join('')+'</div><section class="panel">'+(rows.length?rows.map(tx).join(''):empty('Գործարքներ չկան։'))+'</section>';
+}
+const products=[{name:'Սմարթֆոն',price:450000,category:'tech',shop:'Տեխնիկայի խանութ',icon:'📱'},{name:'Ճանապարհորդություն',price:300000,category:'travel',shop:'Տուրիստական գործակալություն',icon:'✈️'},{name:'Հարմարավետ բազմոց',price:280000,category:'home',shop:'Կահույքի խանութ',icon:'🛋️'},{name:'Նոթբուք',price:500000,category:'tech',shop:'Տեխնիկայի խանութ',icon:'💻'},{name:'Ավտոմեքենայի սպասարկում',price:120000,category:'car',shop:'Ավտոսպասարկման կենտրոն',icon:'🚗'},{name:'Նվերների հավաքածու',price:60000,category:'gift',shop:'Նվերների խանութ',icon:'🎁'}];
+function market(){
+  return heading('Նպատակային գնումներ','Ընտրիր՝ ինչի համար ես խնայում։','<a class="btn primary" href="/store.html">Mobi խանութ ↗</a>')+'<div class="notice">Ցուցադրական կատալոգ. գները և գործընկերները պայմանական են, իրական գնումներ հասանելի չեն։</div><div class="box-grid">'+products.map((p,i)=>'<article class="market-card"><div class="product-art cat-'+p.category+'">'+p.icon+'</div><p>'+p.shop+'</p><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div><button class="btn primary full" data-action="product" data-id="'+i+'">Կուտակել KASA-ով</button></article>').join('')+'</div>';
+}
+function settings(){
+  return heading('Կարգավորումներ','Փորձարկիր KASA-ի ֆինանսական հոսքերը առանց իրական վճարումների։')+
+  '<div class="notice">Տվյալները պահվում են այս համակարգչի SQLite բազայում։ Բանկային հաշիվներ, քարտեր և իրական դրամական միջոցներ չեն օգտագործվում։</div><div class="settings-grid"><section class="panel"><h2>Փորձնական ամսաթիվ</h2><p>Փոխիր սիմուլյացիայի օրը՝ ստուգելու ժամկետի ավարտը, 7-օրյա պատուհանը և դուրսբերումը։</p><form id="dateForm"><div class="field"><label for="demoDate">Ընթացիկ ամսաթիվ</label><input type="date" id="demoDate" name="date" required value="'+state.today+'"></div><button class="btn primary" type="submit">Փոխել ամսաթիվը</button><button class="btn secondary" type="button" data-action="advance-date">＋ 30 օր</button></form></section><section class="panel"><h2>Demo տվյալների մաքրում</h2><p>Ջնջում է բոլոր ներկայիս փորձնական խնայատուփերն ու գործարքները այս հաշվից։</p><button class="btn danger" data-action="reset">Մաքրել տվյալները</button></section><section class="panel"><h2>Բանկային ինտեգրում</h2><p>Այս պահին օգտագործվում է տեղական DemoBank adapter։ Հետագա փուլում այն պետք է փոխարինվի բանկի հաստատված API ինտեգրմամբ։</p><span class="status active">Demo · offline</span></section></div>';
+}
+function render(){
+  $('#main-nav').innerHTML=Object.entries(pages).map(([key,[icon,label]])=>'<button data-page="'+key+'" class="'+(key===page?'active':'')+'" '+(key===page?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>').join('');
+  $('#top-page').textContent=pages[page][1];
+  if(!state)return;
+  $('#demo-today').textContent=formatDate(state.today);
+  content.innerHTML=({dashboard,boxes,history,market,settings}[page])();
+  if(page==='settings')$('#dateForm').addEventListener('submit',async e=>{e.preventDefault();await mutation('/api/demo/date',{date:new FormData(e.target).get('date')},'Ամսաթիվը թարմացվեց։');});
+}
+function showDialog(title,sub,body){
+  dialog.innerHTML='<div class="modal-title"><h2>'+title+'</h2><button class="icon-btn" data-action="close-dialog" aria-label="Փակել">×</button></div>'+(sub?'<p class="modal-sub">'+sub+'</p>':'')+body;
+  if(!dialog.open)dialog.showModal();
+}
+function createDialog(prefill={}){
+  showDialog('Նոր խնայատուփ','Նշիր՝ ինչի համար ես կուտակում։',
+  '<form id="create-form"><div class="field"><label for="name">Նպատակի անվանում</label><input id="name" name="name" maxlength="80" required placeholder="Օր. Նոր հեռախոս" value="'+esc(prefill.name||'')+'"></div><div class="field"><label for="category">Կատեգորիա</label><select id="category" name="category">'+Object.entries(categories).map(([key,c])=>'<option value="'+key+'" '+(key===(prefill.category||'other')?'selected':'')+'>'+c.name+'</option>').join('')+'</select></div><div class="field"><label for="target">Նպատակային գումար (֏)</label><input type="number" id="target" name="target" min="1" max="100000000" step="1" required placeholder="300000" value="'+(prefill.price||'')+'"></div><div class="field-row"><div class="field"><label for="term">Ժամկետ</label><select id="term" name="term"><option value="1">1 ամիս</option><option value="3" selected>3 ամիս</option><option value="6">6 ամիս</option><option value="12">1 տարի</option></select></div><div class="field"><label for="frequency">Հաճախականություն</label><select id="frequency" name="frequency"><option value="daily">Ամեն օր</option><option value="weekly" selected>Ամեն շաբաթ</option></select></div></div><div class="form-preview"><span id="preview-label">Շաբաթական մոտ</span><b id="preview-amount">0 ֏</b></div><div class="modal-sub" id="preview-date"></div><p class="error" id="form-error"></p><button class="btn primary full" type="submit">Ստեղծել խնայատուփ</button></form>');
+  const form=$('#create-form');
+  if(prefill.term)$('#term').value=prefill.term;
+  const category=$('#category').closest('.field');
+  if(prefill.price && prefill.name) category.hidden=true;
+  else {
+    const optional=document.createElement('details');
+    optional.innerHTML='<summary>Կատեգորիա (ըստ ցանկության)</summary>';
+    form.insertBefore(optional,form.querySelector('.form-preview'));
+    optional.append(category);
+  }
+  if(prefill.price && prefill.name) {
+    $('#name').closest('.field').hidden=true;
+    $('#target').closest('.field').hidden=true;
+    $('.modal-title h2').textContent=prefill.name;
+    $('.modal-sub').textContent=money(prefill.price)+' · Փորձնական գին';
+  }
+  function update(){
+    const f=new FormData(form),end=month(state.today,Number(f.get('term'))),days=Math.round((Date.parse(end)-Date.parse(state.today))/86400000);
+    const weekly=f.get('frequency')==='weekly';$('#preview-label').textContent=weekly?'Շաբաթական մոտ':'Օրական մոտ';
+    $('#preview-amount').textContent=money(Math.ceil((Number(f.get('target'))||0)/Math.max(1,Math.ceil(days/(weekly?7:1)))));
+    $('#preview-date').textContent='Ավարտի ամսաթիվ՝ '+formatDate(end)+'։ Գումարը կարող ես հանել նաև ավելի ուշ։';
+  }
+  form.addEventListener('input',update);update();
+  form.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(form);await mutation('/api/boxes',{sku:prefill.sku,name:f.get('name'),category:f.get('category'),target:Number(f.get('target')),term:Number(f.get('term')),frequency:f.get('frequency')},'Խնայատուփը ստեղծվեց։',form);});
+}
+function depositDialog(b){
+  showDialog('Լիցքավորել խնայատուփը',esc(b.name)+' · փորձնական գործարք','<div class="notice">Իրական վճարում չի կատարվի։</div><form id="deposit-form"><div class="field"><label for="deposit-amount">Լիցքավորման գումար (֏)</label><input id="deposit-amount" name="amount" type="number" required min="1" max="'+b.remaining+'" step="1" value="'+b.suggested+'"></div><div class="form-preview"><span>Նոր մնացորդ</span><b id="new-balance">'+money(b.balance+b.suggested)+'</b></div><p class="error" id="form-error"></p><button class="btn primary full" type="submit">Շարունակել փորձնական բանկում →</button></form>');
+  const form=$('#deposit-form');
+  form.addEventListener('input',()=>$('#new-balance').textContent=money(b.balance+(Number($('#deposit-amount').value)||0)));
+  form.addEventListener('submit',async e=>{e.preventDefault();await startBank(form,b.id,'deposit',Number(new FormData(form).get('amount')));});
+}
+function detailDialog(b){
+  const rows=[['Նպատակային գումար',money(b.target)],['Մնացորդ',money(b.balance)],['Սկիզբ',formatDate(b.start_date)],['Ժամկետի ավարտ',formatDate(b.unlock_date)],['7-օրյա պատուհանի ավարտ',formatDate(b.windowEnd)],...(b.suggested?[['Գրաֆիկ',freqText(b.frequency)+' '+money(b.suggested)]]:[['Կուտակված',money(b.saved)]]),['Կարգավիճակ',names[b.status]]];
+  showDialog(esc(b.name),'Խնայատուփի մանրամասներ','<div class="detail-list">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>'+(b.status==='active'?'<button class="btn primary full" '+(b.remaining?'':'hidden')+' data-action="deposit" data-id="'+b.id+'">Լիցքավորել</button><div style="margin-top:12px"><button class="btn danger full" data-action="early-close" data-id="'+b.id+'">Վաղաժամկետ փակել</button></div>':b.available?'<button class="btn primary full" data-action="withdraw" data-id="'+b.id+'">Հանել գումարը</button>':''));
+}
+function withdrawDialog(b,early=false){
+  const note=early?'Սիմուլյացիայում ամբողջ մնացորդը վերադարձվում է և խնայատուփը փակվում է։ Ժամկետի բոնուս չի կիրառվում։':b.status==='expired'?'7-օրյա պատուհանն ավարտվել է, սակայն գումարը չի կորչում։ Այս Demo-ում դուրսբերումը մնում է հասանելի։':'Ժամկետը լրացել է։ Հաստատելուց հետո խնայատուփը կփակվի։';
+  showDialog(early?'Վաղաժամկետ փակել':'Հանել գումարը',esc(b.name),'<div class="notice">'+note+' Իրական փոխանցում չի կատարվում։</div><div class="form-preview"><span>Վերադարձվող գումար</span><b>'+money(b.balance)+'</b></div><form id="withdraw-form"><p class="error" id="form-error"></p><div class="dialog-actions"><button type="button" class="btn secondary" data-action="close-dialog">Չեղարկել</button><button class="btn '+(early?'danger':'primary')+'" type="submit">Դեպի փորձնական բանկ →</button></div></form>');
+  const form=$('#withdraw-form');form.addEventListener('submit',async e=>{e.preventDefault();await startBank(form,b.id,early?'early-close':'withdraw');});
+}
+async function startBank(form,id,kind,amount){
+  const submit=form.querySelector('[type=submit]');
+  submit.disabled=true;
+  try{
+    const {token}=await request('/api/bank/start',{id,kind,amount});
+    location.assign('/bank.html#'+token);
+  }catch(e){form.querySelector('#form-error').textContent=e.message;submit.disabled=false;}
+}
+async function mutation(path,data,message,form){
+  const btn=form?.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+  try{await request(path,data);
+    if(path==='/api/boxes'){boxFilter='all';go('boxes');}
+    await refresh();if(dialog.open)dialog.close();toast(message);}
+  catch(e){const error=form?.querySelector('#form-error');if(error)error.textContent=e.message;else toast(e.message,true);}
+  finally{if(btn)btn.disabled=false;}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sidebar').classList.remove('open');});
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('#menu-toggle, #sidebar')||e.target.closest('.brand'))$('#sidebar').classList.remove('open');
+  const button=e.target.closest('button');if(!button)return;
+  if(button.dataset.page){if(button.dataset.page==='boxes')boxFilter='all';if(button.dataset.page===page)render();go(button.dataset.page);return;}
+  if(button.dataset.boxFilter){boxFilter=button.dataset.boxFilter;render();return;}
+  if(button.dataset.historyFilter){historyFilter=button.dataset.historyFilter;render();return;}
+  const action=button.dataset.action;if(!action)return;
+  const b=state?.boxes.find(b=>b.id===Number(button.dataset.id));
+  if(action==='create')createDialog();
+  if(action==='product')createDialog(products[Number(button.dataset.id)]);
+  if(action==='available'||action==='all-boxes'){
+    boxFilter=action==='available'?'available':'all';go('boxes');
+  }
+  if(action==='buy'&&b)location.assign('/store.html?checkout='+b.id+'#'+b.sku);
+  if(action==='deposit'&&b)depositDialog(b);
+  if(action==='details'&&b)detailDialog(b);
+  if(action==='withdraw'&&b)withdrawDialog(b);
+  if(action==='early-close'&&b)withdrawDialog(b,true);
+  if(action==='close-dialog')dialog.close();
+  if(action==='advance-date')await mutation('/api/demo/date',{date:day(state.today,30)},'Demo ամսաթիվը տեղափոխվեց 30 օրով։');
+  if(action==='reset'){
+    showDialog('Մաքրել տվյալները','Այս գործողությունը կջնջի բոլոր փորձնական փոփոխությունները։','<div class="dialog-actions"><button class="btn secondary" data-action="close-dialog">Չեղարկել</button><button class="btn danger" data-action="confirm-reset">Մաքրել</button></div>');
+  }
+  if(action==='confirm-reset')await mutation('/api/demo/reset',{},'Տվյալները մաքրվեցին։');
+});
+$('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#settings-shortcut').addEventListener('click',()=>go('settings'));
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+window.addEventListener('hashchange',route);
+$('#logout').onclick=async()=>{await request('/api/logout',{});location.replace('/')};
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+route();
+request('/api/me').then(async ({user})=>{
+  if(!user)return location.replace('/?login=1');
+  $('.user strong').textContent=user.name;
+  $('.avatar').textContent=user.name[0].toUpperCase();
+  await refresh();
+  const params=new URLSearchParams(location.search);
+  if(params.has('done')){
+    toast(params.get('done')==='cancel'?'Գործարքը չեղարկվեց։':'Փորձնական գործարքը կատարվեց։');
+    window.history.replaceState(null,'','/dashboard.html'+location.hash);
+  }
+  if(params.has('sku')){
+    const phones=await request('/api/phones');
+    const product=phones.find(p=>p.sku===params.get('sku'));
+    window.history.replaceState(null,'','/dashboard.html');
+    if(product)createDialog({...product,category:'tech',term:params.get('term')});
+    else toast('Ապրանքը չի գտնվել։',true);
+  }else if(params.has('amount')){
+    const price=Number(params.get('amount'));
+    window.history.replaceState(null,'','/dashboard.html');
+    if(Number.isSafeInteger(price)&&price>0&&price<=100000000)createDialog({price,term:params.get('term')});
+  }
+}).catch(e=>{content.innerHTML='<div class="notice">Չհաջողվեց միանալ տեղական սերվերին։ Թարմացրու էջը։</div>';toast(e.message,true);});

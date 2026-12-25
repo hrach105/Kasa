@@ -1,0 +1,22 @@
+main{padding-top:44px}h1{font-size:clamp(30px,4vw,52px);margin:10px 0}
+.shelf,.panels{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}
+.shelf article,.panels section,details{padding:22px;border-radius:24px;background:white;border:1px solid #dde5de}
+.shelf article:target{outline:2px solid #318d67}
+.shelf h3{margin:18px 0 4px}.shelf b{font-size:22px;color:#123b30}
+[data-kasa]{margin-top:16px}
+.photo{height:240px;border-radius:16px;background:radial-gradient(ellipse at 50% 90%,#15262326,transparent 43%),linear-gradient(155deg,color-mix(in srgb,var(--tone) 20%,white),#f4f5f2);display:flex;align-items:center;justify-content:center}
+.back,.front{height:185px;width:94px;border-radius:17px;position:relative;box-shadow:inset 1px 1px 3px white,0 10px 14px #162c3c30}
+.back{background:linear-gradient(118deg,#ffffff99,transparent 50%,#0002),var(--tone);border:1px solid #0003;transform:rotate(-10deg);padding:8px;display:grid;grid-template-columns:24px 24px;grid-template-rows:24px 24px;gap:3px}
+.back i{border-radius:50%;background:radial-gradient(circle at 60% 40%,#6980a4,#111725 28%,#05070d 54%,#545255 57%,#101314 67%,white);box-shadow:0 1px 3px #0006}
+.back i:nth-child(2){transform:translateY(13px)}
+.front{margin-left:-28px;transform:rotate(9deg);border:4px solid #1e1f24;background:radial-gradient(ellipse at 100% 23%,#121832 17%,var(--tone) 47%,#fff 48%,transparent 49%),radial-gradient(ellipse at 0 80%,#121832,var(--tone) 50%,#121832 52%)}
+.front:before{content:'';position:absolute;left:30%;top:5px;width:40%;height:8px;border-radius:12px;background:#101013}
+.plan{padding:24px 10px}.plan h2{font-size:23px;margin:12px 0 0}.plan form{margin-top:16px}
+.plan a{width:100%;text-align:center}.plan p,.panels p{font-size:14px}
+.result{padding:18px;background:#e3f3e7;border-radius:15px;margin:18px 0}
+.panels{grid-template-columns:1.15fr 1fr;margin-bottom:22px}
+.row{display:grid;align-items:center;grid-template-columns:76px 1fr 30px;gap:12px;margin:16px 0}
+.row div,.row i{display:block;background:#eef2ed;height:13px;border-radius:20px}
+.row i{background:#31835e}.row:last-child i{background:#d48a21}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:bold}
+@media(max-width:850px){.shelf,.panels{grid-template-columns:1fr}header a:not(.logo){font-size:13px}.shelf{max-width:480px;margin:24px auto}}

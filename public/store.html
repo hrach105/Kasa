@@ -1,0 +1,47 @@
+<!doctype html><html lang="hy"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobi · Փորձնական խանութ</title><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/shop.css">
+<header><a class="logo" href="store.html">mobi<i>.</i></a><a href="/">KASA</a><a href="business.html">KASA Business ↗</a></header>
+<main><small>ՓՈՐՁՆԱԿԱՆ ԽԱՆՈՒԹ</small><h1>Ընտրիր հեռախոսդ</h1>
+<p>Համեմատիր գները և հաշվիր՝ որքան կուտակել ամեն շաբաթ։</p>
+<section class="shelf"></section>
+<footer>Մոդելներն ու գները հորինված են։ Խնայատուփ ստեղծելով՝ ապրանք չես ամրագրում։</footer></main>
+<dialog style="border:0;border-radius:22px;width:min(92%,420px);padding:26px;color:inherit">
+<small>MOBI · ՓՈՐՁՆԱԿԱՆ ԳՆՈՒՄ</small><h2 style="font-size:23px"></h2>
+<div class="result"><b></b><output></output></div>
+<p>Իրական վճարում, պատվեր կամ առաքում չի կատարվում։</p>
+<button hidden class="primary">Շարունակել փորձնական բանկում →</button>
+<p role="alert"></p><a href="/dashboard.html#boxes">Վերադառնալ KASA</a></dialog>
+<script type="module">
+const res=await fetch('/api/phones');
+const phones=await res.json();
+document.querySelector('.shelf').innerHTML=phones.map(({sku,name,price,color})=>
+`<article id="${sku}" style="--tone:${color}"><div class="photo"><div class="back"><i></i><i></i><i></i></div><div class="front"></div></div>
+<h3>${name}</h3><b>${price.toLocaleString('en-US')} ֏</b><div data-kasa="${sku}"></div></article>`).join('');
+const script=document.createElement('script');script.src='/widget.js';document.body.append(script);
+document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+const params=new URLSearchParams(location.search);
+const modal=document.querySelector('dialog');
+const el=s=>modal.querySelector(s);
+async function post(path,body){
+ const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error);
+ return data;
+}
+if(params.has('checkout')||params.has('receipt')){
+ modal.showModal();
+ try{
+   const receipt=params.has('receipt');
+   const data=receipt?await post('receipt',{token:params.get('receipt')}):await post('bank/start',{kind:'purchase',id:Number(params.get('checkout'))});
+   const item=receipt?data:await post('bank/view',{token:data.token});
+   el('h2').textContent=receipt?'Փորձնական գնումը կատարվեց ✓':'Ստուգիր պատվերը';
+   el('b').textContent=item.name;
+   el('output').textContent=item.amount.toLocaleString('en-US')+' ֏';
+   if(!receipt){
+     el('button').hidden=false;
+     el('button').onclick=()=>location.assign('/bank.html#'+data.token);
+   }else el('a').href='/dashboard.html#history';
+ }catch(e){el('.result').hidden=true;el('[role=alert]').textContent=e.message}
+}
+</script></html>

@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf4;color:#143e34;font:16px/1.6 "Segoe UI",Arial,sans-serif}
+header,main{width:min(1140px,91%);margin:auto}
+header,nav,#account,.actions{display:flex;align-items:center;gap:28px}
+header{justify-content:space-between;height:92px;border-bottom:1px solid #dce5db}
+a,button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none;font-weight:600;font-size:15px;padding:0}
+a:hover,button:hover{color:#248265}
+.logo{font:bold 32px Arial;letter-spacing:-2px}
+i,em{color:#25815b;font-style:normal}
+.primary{background:#15483b;color:white;padding:13px 23px;border-radius:13px;display:inline-block}
+.primary:hover{background:#246752;color:white}
+.hero{display:grid;grid-template-columns:1fr 47%;gap:5%;align-items:center;padding:65px 0 80px}
+small{font-size:13px;letter-spacing:1px;font-weight:bold;color:#217052}
+h1{font-size:clamp(40px,4.6vw,66px);letter-spacing:-.045em;line-height:1.16;margin:18px 0 22px}
+p,article,footer{color:#516961}
+.hero p{font-size:18px;max-width:430px;margin:0 0 32px}
+.art{position:relative;border-radius:36px;overflow:hidden}
+svg{display:block;width:100%}
+.sample{background:white;position:absolute;bottom:7%;left:9%;width:82%;padding:5%;border-radius:20px;font-weight:bold;font-size:clamp(13px,1.4vw,18px)}
+.sample strong{float:right;color:#217052}
+.bar{height:9px;border-radius:8px;background:linear-gradient(to right,#39a371 65%,#ebf1e8 65%);margin:4% 0}
+.sample span{font-weight:400;color:#597369}
+h2,h3{color:#143e34;margin:0 0 16px}
+h2{font-size:clamp(23px,3vw,36px);letter-spacing:-.035em}
+.steps,#calc{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+article{border-top:1px solid #bbcfc2;padding:22px 0}
+h3{margin:10px 0}
+#calc{background:#e1f1df;border-radius:24px;margin-top:54px;padding:4%;grid-template-columns:repeat(4,1fr);align-items:end;gap:16px}
+#calc h2{grid-column:1/-1}
+#calc button{font-size:14px;padding:14px 8px}
+input,select,output{display:block;font:inherit;width:100%;height:50px;margin-top:6px;border:1px solid #c8d9cc;background:white;border-radius:10px;padding:0 12px;color:inherit}
+output{background:none;border:none;font-size:22px;font-weight:bold;padding:6px 0}
+label{font-size:14px;min-width:0}
+footer{padding:32px 0;font-size:14px}
+dialog{border:0;color:inherit;border-radius:24px;width:min(430px,94%);padding:30px}
+dialog::backdrop{background:#082d26a6}
+dialog h2{font-size:26px}
+dialog label{display:block;margin-bottom:14px}
+dialog p,[role=alert]{font-size:13px;margin-bottom:12px}
+[role=alert]{color:#a42a23}
+#close{float:right;font-size:24px}
+dialog .primary,#switch{width:100%}
+#switch{margin-top:16px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:930px){nav{display:none}.actions{flex-wrap:wrap;gap:16px}#calc{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){
+header{height:72px;gap:8px}.logo{font-size:26px}#account{gap:14px}#account .primary{padding:10px 14px}
+.hero,.steps,#calc{grid-template-columns:1fr;gap:18px}
+.hero{padding:36px 0}.hero p{font-size:16px;margin-bottom:22px}h1{font-size:clamp(34px,9.7vw,50px)}
+.actions>*{font-size:13px}.actions .primary{padding:13px}
+.art{border-radius:24px;margin-top:12px}article{padding:14px 0}#calc{padding:22px;margin-top:26px}
+}

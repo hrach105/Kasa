@@ -1,0 +1,58 @@
+const $=s=>document.querySelector(s);
+const calc=$('#calc'),auth=$('#auth'),modal=$('dialog');
+let register=true, destination='/dashboard.html',user;
+function calculate(){
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Yerevan',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const start=new Date(today+'T00:00:00Z'),end=new Date(start);
+  end.setUTCDate(1);
+  end.setUTCMonth(end.getUTCMonth()+Number(calc.elements.term.value));
+  const last=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0));
+  end.setUTCDate(Math.min(start.getUTCDate(),last.getUTCDate()));
+  const amount=Math.ceil(Number(calc.elements.amount.value)/Math.ceil((end-start)/604800000));
+  $('output').textContent=calc.checkValidity()?amount.toLocaleString('en-US')+' ֏':'—';
+}
+calc.oninput=calculate;
+calculate();
+function openForm(create,path='/dashboard.html'){
+  destination=path;
+  if(user)return location.assign(path);
+  register=create;
+  const name=auth.elements.name;
+  name.required=create;
+  name.parentElement.hidden=!create;
+  auth.elements.password.autocomplete=create?'new-password':'current-password';
+  $('dialog h2').textContent=create?'Ստեղծիր հաշիվ':'Մուտք';
+  $('#auth button').textContent=create?'Գրանցվել':'Մուտք գործել';
+  $('#switch').textContent=create?'Արդեն ունե՞ս հաշիվ։ Մուտք':'Դեռ հաշիվ չունե՞ս։ Գրանցվել';
+  $('[role=alert]').textContent='';
+  if(!modal.open)modal.showModal();
+}
+$('#switch').onclick=()=>openForm(!register,destination);
+$('#close').onclick=()=>modal.close();
+$('#login').onclick=()=>openForm(false);
+$('#register').onclick=$('#start').onclick=()=>openForm(true);
+calc.onsubmit=e=>{
+  e.preventDefault();
+  openForm(true,'/dashboard.html?'+new URLSearchParams(new FormData(calc)));
+};
+auth.onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$('#auth button');
+  btn.disabled=true;
+  try{
+    const res=await fetch(register?'/api/register':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(auth)))});
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error);
+    location.assign(destination);
+  }catch(err){$('[role=alert]').textContent=err.message}
+  finally{btn.disabled=false}
+};
+window.onpageshow=e=>{if(e.persisted)location.reload()};
+({user}=await (await fetch('/api/me')).json());
+const params=new URLSearchParams(location.search);
+if(params.has('sku')){
+  const query=new URLSearchParams({sku:params.get('sku'),term:params.get('term')||'6'});
+  openForm(true,'/dashboard.html?'+query);
+}
+if(user)$('#account').innerHTML='<a class="primary" href="/dashboard.html">Իմ էջը →</a>';
+else if(location.search==='?login=1')openForm(false);
