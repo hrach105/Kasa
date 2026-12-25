@@ -7,7 +7,7 @@ writeFileSync('dist/products.js','export '+server.match(/const phones=\[[\s\S]*?
 for(const file of readdirSync('public')){
  const path='dist/'+file;
  let s=readFileSync(path,'utf8');
- if(file==='index.html')s=s.replace(/<div id="account">.*?<\/div>/,'<div id="account"><a class="primary" href="/dashboard.html">Փորձել KASA-ն</a></div>').replace(/<dialog>[\s\S]*?<\/dialog>/,'').replace('ԿՈՒՏԱԿՈՒՄՆԵՐԻ ՀԱՐԹԱԿ','ՓՈՐՁՆԱԿԱՆ ՏԱՐԲԵՐԱԿ');
+ if(file==='index.html')s=s.replace(/<div id="account">.*?<\/div>/,'<div id="account"><a class="primary" href="/dashboard.html">Փորձել ImDram-ը</a></div>').replace(/<dialog>[\s\S]*?<\/dialog>/,'').replace('ԿՈՒՏԱԿՈՒՄՆԵՐԻ ՀԱՐԹԱԿ','ՓՈՐՁՆԱԿԱՆ ՏԱՐԲԵՐԱԿ');
  if(file==='home.js')s=s.slice(0,s.indexOf('function openForm'))+`
  const params=new URLSearchParams(location.search);
  if(params.has('sku'))location.replace('/dashboard.html?'+params);

@@ -25,6 +25,13 @@ function calculate(sliding=false){
   $('#coins').innerHTML=Array.from({length:Math.ceil(ratio*20)},(_,i)=>'<use href="#coin" x="'+(i%2?68:25)+'" y="'+(121-Math.floor(i/2)*6)+'"/>').join('');
   $('output').textContent=calc.checkValidity()?amount.toLocaleString('en-US')+' ֏':'—';
 }
+document.querySelectorAll('[data-sum]').forEach(button=>button.onclick=()=>{
+ calc.elements.amount.value=button.dataset.sum;
+ calc.elements.term.value=button.dataset.months;
+ calculate();
+ document.querySelector('.hero').scrollIntoView({block:'start'});
+ calc.elements.amount.focus({preventScroll:true});
+});
 calc.oninput=calculate;
 calculate();
 function openForm(create,path='/dashboard.html'){

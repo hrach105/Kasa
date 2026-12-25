@@ -31,13 +31,13 @@ summary{cursor:pointer;padding:8px 0}
 .section-head h2{font-size:16px}
 .card-actions button,.btn{min-height:44px}
 }
-:root{--bg:#f5f7fa;--ink:#102541;--green:#097769;--green-dark:#075e57;--line:#dfe6ed;--muted:#576b7d;--radius:13px;--shadow:0 6px 22px #10254108}
-.brand{letter-spacing:-1px;font:bold 26px Arial;color:#102541}
-.brand:before{content:"";width:29px;height:29px;background:linear-gradient(135deg,#169886,#075765);clip-path:polygon(0 0,25% 0,25% 43%,68% 0,100% 0,52% 49%,100% 100%,66% 100%,25% 57%,25% 100%,0 100%)}
-.summary{background:radial-gradient(ellipse at 95% 110%,#125967,transparent 57%),linear-gradient(115deg,#0b1c35,#112f4b)}
-.summary .btn{background:#91e4d1;color:#0c3440}
+:root{--bg:#f5f7fa;--ink:#1d2032;--green:#373e65;--green-dark:#303654;--line:#dfe6ed;--muted:#576b7d;--radius:13px;--shadow:0 6px 22px #1d203208}
+.brand{letter-spacing:-1px;font:bold 26px Arial;color:#1d2032}
+
+.summary{background:radial-gradient(ellipse at 95% 110%,#3c4063,transparent 57%),linear-gradient(115deg,#181b2c,#272b46)}
+.summary .btn{background:#ffd35c;color:#0c3440}
 .btn,.icon-btn,#main-nav button{border-radius:9px}
-#main-nav button.active,.btn.subtle,.status.active,.category-icon,.product-art{background:#e5f5f2;color:#086659}
+#main-nav button.active,.btn.subtle,.status.active,.category-icon,.product-art{background:#eff0f7;color:#086659}
 .product-art svg{width:52px;height:52px;stroke-width:1.2}
 .nav-icon,.category-icon{display:grid;place-items:center}
 .saving-card,.panel,.market-card{box-shadow:none}
@@ -47,6 +47,10 @@ summary{cursor:pointer;padding:8px 0}
 .goal-group{margin:24px 0}
 .product-preview{position:relative;overflow:hidden;border-radius:10px;height:158px;margin-bottom:14px}
 .product-preview .photo{position:absolute;inset:0;width:160%;height:252px;transform-origin:top left;transform:scale(.625)}
-.merchant{font:800 22px Arial;letter-spacing:-1px;color:#102541}
-.merchant i{color:#087568}
+.merchant{font:800 22px Arial;letter-spacing:-1px;color:#1d2032}
+.merchant i{color:#343953}
 .saving-card a.link-btn{align-self:flex-start;margin-bottom:10px}
+
+.logo:not(.store-logo),.brand{font:750 27px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-1.2px;gap:9px}
+.logo:not(.store-logo):before,.brand:before{content:"";width:36px;height:36px;background:url('/mark.svg') center/contain no-repeat;flex:none}
+@media(max-width:680px){.logo:not(.store-logo),.brand{font-size:22px;gap:6px}.logo:not(.store-logo):before,.brand:before{width:29px;height:29px}}

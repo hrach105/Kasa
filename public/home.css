@@ -26,31 +26,31 @@ dialog p,[role=alert]{font-size:13px;margin-bottom:12px}
 dialog .primary,#switch{width:100%}
 #switch{margin-top:16px;font-size:14px}
 [hidden]{display:none!important}
-body{background:#f6f8fb;color:#102541;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{background:#f8f8f6;color:#1d2032;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 header,main{width:min(1220px,92%)}
 header{height:84px;border:0}
-.logo,.brand{display:flex;align-items:center;gap:10px;letter-spacing:-1px;font:bold 26px Arial;color:#102541}
-.logo:before,.brand:before{content:"";width:29px;height:29px;background:linear-gradient(135deg,#169886,#075765);clip-path:polygon(0 0,25% 0,25% 43%,68% 0,100% 0,52% 49%,100% 100%,66% 100%,25% 57%,25% 100%,0 100%)}
+.logo,.brand{display:flex;align-items:center;gap:10px;letter-spacing:-1px;font:bold 26px Arial;color:#1d2032}
+
 nav a,header a:not(.logo),header button{font-size:14px}
-a:hover,button:hover,small,em,i{color:#087969}
-h2,h3{color:#102541}
+a:hover,button:hover,small,em,i{color:#444970}
+h2,h3{color:#1d2032}
 p,article,footer{color:#55667a}
-.primary,header a.primary{background:#102b49;color:white;border-radius:9px}
-.primary:hover,header a.primary:hover{background:#096e65;color:white}
-.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 77% 105%,#125967,transparent 57%),linear-gradient(115deg,#0b1c35,#112f4b);padding:clamp(36px,5vw,76px) 6%;border-radius:22px;display:grid;grid-template-columns:1fr 44%;gap:6%;align-items:center;color:white}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 69% 132% at 8% -49%,transparent 0 12px,#76e2db35 13px,transparent 14px);mask-image:linear-gradient(115deg,transparent 24%,#000 68%,transparent)}
-.intro small{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:1.6px;color:#9cdcd3}
-.intro small:before{content:"";width:24px;height:2px;background:#6dd5bf}
+.primary,header a.primary{background:#24263c;color:white;border-radius:9px}
+.primary:hover,header a.primary:hover{background:#424869;color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 77% 105%,#3c4063,transparent 57%),linear-gradient(115deg,#181b2c,#272b46);padding:clamp(36px,5vw,76px) 6%;border-radius:22px;display:grid;grid-template-columns:1fr 44%;gap:6%;align-items:center;color:white}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 69% 132% at 8% -49%,transparent 0 12px,#bdbffe35 13px,transparent 14px);mask-image:linear-gradient(115deg,transparent 24%,#000 68%,transparent)}
+.intro small{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:1.6px;color:#e6e7f6}
+.intro small:before{content:"";width:24px;height:2px;background:#ffd35c}
 h1{font-size:clamp(36px,4.25vw,62px);line-height:1.17;letter-spacing:-.04em;margin:24px 0 18px}
-.hero em{color:#88e1cb}
+.hero em{color:#ffce54}
 .intro p{color:#d0dce9;max-width:425px;line-height:1.8;margin-bottom:22px}
 #start{color:white;border-bottom:1px solid #7796ad;padding-bottom:4px}
-#start span{margin-left:10px;color:#88e1cb}
+#start span{margin-left:10px;color:#ffce54}
 #calc{background:white;color:#334964;padding:clamp(22px,2.6vw,36px);border-radius:16px;box-shadow:0 24px 60px #00152947}
 #calc h2{font-size:22px;margin-bottom:22px}
 .currency,.estimate,#calc button{display:flex;align-items:center;justify-content:space-between}
 .currency{position:relative}
-.currency input{font-size:21px;font-weight:600;color:#102541;border-color:#cdd8e3;padding-right:44px}
+.currency input{font-size:21px;font-weight:600;color:#1d2032;border-color:#cdd8e3;padding-right:44px}
 .currency b{position:absolute;right:16px;top:16px;font-size:19px}
 fieldset,legend{border:0;margin:0;padding:0;min-width:0;font-size:14px}
 fieldset{margin:18px 0 22px}
@@ -58,12 +58,12 @@ fieldset{margin:18px 0 22px}
 .terms label{position:relative}
 .terms input{position:absolute;opacity:0;inset:0;margin:0;height:100%;cursor:pointer}
 .terms span{display:block;text-align:center;border:1px solid #d5dfe8;border-radius:8px;padding:10px 0;font-size:13px}
-.terms input:checked+span{background:#e3f6f2;border-color:#087969;color:#075e57;font-weight:700}
+.terms input:checked+span{background:#fff6d6;border-color:#444970;color:#303654;font-weight:700}
 .terms input:focus-visible+span{outline:2px solid #184a93}
 .estimate{border-top:1px solid #e0e6ee;padding:18px 0;flex-wrap:wrap;font-size:14px}
-.estimate output{width:auto;height:auto;padding:0;margin:0;font-size:24px;color:#087567}
-#calc button{width:100%;background:#087568;padding:12px 18px}
-#calc button:hover{background:#07564e}
+.estimate output{width:auto;height:auto;padding:0;margin:0;font-size:24px;color:#262943}
+#calc button{width:100%;background:#343953;padding:12px 18px}
+#calc button:hover{background:#414767}
 #calc button span{font-size:21px;line-height:1}
 #steps{padding:58px 4%}
 #steps h2{font-size:29px;margin-bottom:28px}
@@ -85,11 +85,81 @@ h1{font-size:clamp(29px,8.5vw,43px);margin:16px 0}
 }
 .projection{display:grid;grid-template-columns:26% 1fr;align-items:center;gap:5%;margin:24px 0;max-width:490px}
 .projection svg{width:100%}
-.projection label{color:#adeee0;font-size:14px}
+.projection label{color:#f3f3fa;font-size:14px}
 .saved strong{font-size:clamp(19px,2vw,28px);color:white}
 .saved span,.caption{font-size:12px;color:#c5d9e8}
 .saved{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-#week{height:24px;cursor:pointer;padding:0;accent-color:#8be4cd;margin:4px 0}
+#week{height:24px;cursor:pointer;padding:0;accent-color:#ffd35c;margin:4px 0}
 .caption{line-height:1.5}
 .hero{padding-block:4%}
 @media(max-width:760px){.projection{margin:16px 0}.hero{padding-block:26px}.caption{font-size:11px}.saved span{font-size:11px}.saved{gap:3px}}
+
+.logo:not(.store-logo),.brand{font:750 27px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-1.2px;gap:9px}
+.logo:not(.store-logo):before,.brand:before{content:"";width:36px;height:36px;background:url('/mark.svg') center/contain no-repeat;flex:none}
+@media(max-width:680px){.logo:not(.store-logo),.brand{font-size:22px;gap:6px}.logo:not(.store-logo):before,.brand:before{width:29px;height:29px}}
+
+.hero h1{font-size:clamp(30px,3.8vw,55px);letter-spacing:-.045em}
+.hero em{color:#d1d6fc}
+.intro small:before{height:3px}
+.terms input:checked+span{border-color:#d4a32f}
+#calc button{background:#252941}
+#calc button span{color:#ffd35c}
+#calc button:hover{background:#383e60}
+@media(max-width:760px){.hero h1{font-size:clamp(24px,7.2vw,38px)}#account .primary{font-size:12px;padding-inline:9px}}
+#goals,#faq{padding:54px 4% 0}
+#goals h2,#faq h2,#partners h2{font-size:clamp(22px,2.4vw,31px);margin-bottom:10px}
+#goals p{margin:0 0 24px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.choices button{background:white;border:1px solid #e0e2ea;border-radius:16px;overflow:hidden;text-align:left;padding-bottom:20px;transition:transform .2s}
+.choices button:hover{transform:translateY(-4px);color:#333958}
+.choices svg{width:100%;display:block;background:#e6e8f8}
+.choices button:nth-child(2) svg{background:#dfefed}
+.choices button:last-child svg{background:#fff0db}
+.choices b,.choices span{display:block;margin:16px 20px 0;font-size:18px}
+.choices b:after{content:"↗";float:right}
+.choices span{margin-top:4px;font-size:14px;font-weight:400;color:#59617b}
+#partners{background:linear-gradient(115deg,#181b2c,#343958);color:white;display:grid;grid-template-columns:1.2fr 1fr;gap:8%;align-items:center;padding:5%;border-radius:22px}
+#partners h2{color:white;margin-top:10px}
+#partners p{color:#dce0f3;margin:12px 0 24px}
+#partners small{color:#ffd35c}
+#partners .primary{background:white;color:#212339}
+.partner-demo{border:1px solid #ffffff40;border-radius:16px;background:#ffffff0c;padding:26px}
+.partner-demo strong{font:bold 32px Arial;letter-spacing:-2px;margin-right:16px}
+.partner-demo i{color:#ffd35c}
+#faq{padding-bottom:52px}
+#faq details{border-bottom:1px solid #dce0e9;padding:18px 0}
+#faq summary{cursor:pointer;font-weight:600;list-style:none}
+#faq summary:after{content:"+";float:right}
+#faq details[open] summary:after{content:"−"}
+#faq p{max-width:760px}
+@media(max-width:980px){
+header:has(nav){height:auto;flex-wrap:wrap;gap:12px;padding:14px 0}
+header nav{display:flex;order:3;width:100%;gap:20px;overflow:auto;white-space:nowrap;padding-bottom:4px}
+nav a{font-size:13px}
+}
+@media(max-width:760px){
+.choices,#partners{grid-template-columns:1fr;gap:16px}
+.choices button{display:grid;grid-template-columns:31% 1fr;padding:0;align-items:center}
+.choices svg{height:100%;grid-row:span 2}
+.choices b,.choices span{margin:12px 10px 0;font-size:14px}
+.choices span{margin:3px 10px 12px;font-size:12px}
+#partners{padding:24px 18px}
+.partner-demo{padding:16px}
+#goals,#faq{padding-top:32px}
+#partners .primary{font-size:13px;padding:13px}
+}
+@media(max-width:620px){header nav{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;white-space:normal}header nav a{font-size:12px}}
+
+#partners{display:block;padding:4%;background:linear-gradient(120deg,#191c30,#343955)}
+
+.partner-layout{display:grid;grid-template-columns:minmax(200px,26%) 1fr;gap:6%;align-items:center;margin-top:24px}
+.p-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.partner-layout:has(.p-tile:nth-child(2)){display:block}
+#partners .p-tile{display:block;border-radius:14px;background:#fff;color:#535975;font-size:13px;text-align:center;padding:26px 10px}
+.p-tile div{display:flex;align-items:center;justify-content:center;gap:7px;font:800 28px Arial;letter-spacing:-1px;margin-bottom:10px}
+.invite h3{color:white;font-size:22px;margin:0}
+#partners .invite p{margin:6px 0 12px}
+.invite a{color:#ffda78;font-size:14px}
+.invite a:hover{text-decoration:underline}
+.p-list:has(.p-tile:nth-child(2))+.invite{margin-top:24px}
+@media(max-width:680px){#partners{padding:24px 18px}.partner-layout{grid-template-columns:1fr;gap:20px}.p-list:has(:only-child){max-width:215px}.invite h3{font-size:18px}#partners .invite p{font-size:14px}}
