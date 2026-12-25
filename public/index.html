@@ -6,8 +6,26 @@
 <main>
 <section class="hero">
 <div class="intro"><small>ԿՈՒՏԱԿՈՒՄՆԵՐԻ ՀԱՐԹԱԿ</small>
-<h1>Խնայիր այսօր,<br><em>գնիր առանց<br>պարտքի։</em></h1>
-<p>Սահմանիր քո նպատակը, կազմիր կուտակման պլան և հետևիր առաջընթացիդ մեկ տեղում։</p>
+<h1>Քո թվային<br><em>խնայատուփը</em></h1>
+<p>Կուտակիր նոր հեռախոսի, ճամփորդության կամ քո ցանկացած նպատակի համար։</p>
+<div class="projection">
+<svg viewBox="0 0 130 150" aria-hidden="true">
+<defs>
+<linearGradient id="glass" x2="1" y2=".4"><stop stop-color="#e7fffa" stop-opacity=".34"/><stop offset=".34" stop-color="#a5efed" stop-opacity=".05"/><stop offset=".85" stop-color="#99eee9" stop-opacity=".22"/><stop offset="1" stop-color="#e3fffa" stop-opacity=".45"/></linearGradient>
+<linearGradient id="gold"><stop stop-color="#b17432"/><stop offset=".25" stop-color="#ffde94"/><stop offset=".7" stop-color="#d19748"/><stop offset="1" stop-color="#ffe1a2"/></linearGradient>
+<g id="coin"><rect width="37" height="10" rx="5" fill="url(#gold)" stroke="#97622b"/><ellipse cx="18.5" cy="3" rx="17" ry="3" fill="#ffe0a1"/></g>
+</defs>
+<ellipse cx="65" cy="140" rx="59" ry="6" fill="#04162d" opacity=".5"/>
+<rect x="12" y="50" width="106" height="88" rx="19" fill="#0b2338"/>
+<g id="coins"></g>
+<rect x="12" y="50" width="106" height="88" rx="19" fill="url(#glass)" stroke="#b5e6e8" stroke-width="1.5"/>
+<path d="M22 90V71Q22 61 32 61" fill="none" stroke="white" opacity=".6" stroke-width="3" stroke-linecap="round"/>
+<rect x="35" y="54" width="60" height="5" rx="3" fill="#05172c"/>
+<g transform="rotate(15 65 25)"><circle cx="65" cy="25" r="22" fill="url(#gold)"/><circle cx="65" cy="25" r="18" fill="#ffdb91" stroke="#c69049"/><text x="65" y="33" fill="#835020" font-size="22" font-weight="bold" text-anchor="middle">֏</text></g>
+</svg>
+<div><label for="week" id="when"></label><div class="saved"><strong id="projected"></strong><span id="goal"></span></div>
+<input id="week" type="range" min="0" max="26" value="13" aria-label="Կուտակման շաբաթ">
+<div class="caption">Տեղաշարժիր՝ կուտակման ընթացքը տեսնելու համար</div></div></div>
 <a id="start" href="/store.html">Ընտրել ապրանք <span>↗</span></a></div>
 <form id="calc"><h2>Կուտակման հաշվիչ</h2>
 <label>Նպատակային գումար<div class="currency"><input name="amount" type="number" required min="1" max="100000000" value="300000"><b>֏</b></div></label>

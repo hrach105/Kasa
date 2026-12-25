@@ -1,7 +1,9 @@
 const $=s=>document.querySelector(s);
 const calc=$('#calc'),auth=$('#auth'),modal=$('dialog');
 let register=true, destination='/dashboard.html',user;
-function calculate(){
+const week=$('#week');
+week.oninput=()=>calculate(true);
+function calculate(sliding=false){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Yerevan',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const start=new Date(today+'T00:00:00Z'),end=new Date(start);
   end.setUTCDate(1);
@@ -9,6 +11,18 @@ function calculate(){
   const last=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0));
   end.setUTCDate(Math.min(start.getUTCDate(),last.getUTCDate()));
   const amount=Math.ceil(Number(calc.elements.amount.value)/Math.ceil((end-start)/604800000));
+  const count=Math.ceil((end-start)/604800000);
+
+  week.max=count;
+  if(sliding!==true)week.value=Math.round(count/2);
+  const n=Number(week.value),target=Number(calc.elements.amount.value);
+  const total=Math.min(amount*n,target);
+  const valid=calc.checkValidity();
+  const ratio=valid?total/target:0;
+  $('#when').textContent=n+' շաբաթ անց · '+Math.floor(ratio*100)+'%';
+  $('#projected').textContent=valid?total.toLocaleString('en-US')+' ֏':'—';
+  $('#goal').textContent=valid?' / '+target.toLocaleString('en-US')+' ֏':'';
+  $('#coins').innerHTML=Array.from({length:Math.ceil(ratio*20)},(_,i)=>'<use href="#coin" x="'+(i%2?68:25)+'" y="'+(121-Math.floor(i/2)*6)+'"/>').join('');
   $('output').textContent=calc.checkValidity()?amount.toLocaleString('en-US')+' ֏':'—';
 }
 calc.oninput=calculate;
