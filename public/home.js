@@ -64,6 +64,12 @@ auth.onsubmit=async e=>{
     const res=await fetch(register?'/api/register':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(auth)))});
     const data=await res.json();
     if(!res.ok)throw Error(data.error);
+    if(data.confirm){
+      auth.reset();
+      openForm(false,destination);
+      $('[role=alert]').textContent='Ստուգիր էլ․ փոստդ։ Հաստատիր հասցեդ ստացված հղումով, հետո մուտք գործիր։';
+      return;
+    }
     location.assign(destination);
   }catch(err){$('[role=alert]').textContent=err.message}
   finally{btn.disabled=false}
@@ -75,6 +81,7 @@ if(params.has('sku')){
   const query=new URLSearchParams({sku:params.get('sku'),term:params.get('term')||'6'});
   openForm(true,'/dashboard.html?'+query);
 }
+if(user&&location.hash.includes('access_token'))location.replace('/dashboard.html');
 if(user)$('#account').innerHTML='<a class="primary" href="/dashboard.html">Իմ էջը →</a>';
 else if(location.search==='?login=1')openForm(false);
 
