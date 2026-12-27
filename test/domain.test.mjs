@@ -57,3 +57,28 @@ test('target limit and saved progress after closure',()=>{
   assert.equal(closed.saved,1000);
   assert.equal(closed.progress,100);
 });
+test('free, flexible and fixed access and legacy compatibility',()=>{
+ const bank=new DemoBank(':memory:');
+ for(const mode of ['free','flex','fixed']){
+  const {id}=bank.create({mode,name:'Goal',category:'tech',target:1000,term:3,frequency:'daily'});
+  const box=bank.deposit(id,500);
+  assert.equal(box.available,mode==='free');
+  if(mode==='free'){assert.equal(bank.withdraw(id).amount,500);continue;}
+  assert.throws(()=>bank.withdraw(id,true));
+  assert.throws(()=>bank.withdraw(id));
+  if(mode==='flex'){
+   const before=Date.now();
+   bank.request(id,false);
+   const req=bank.getBox(id);
+   assert.ok(req.release_at>=before+48*3600000);
+   assert.equal(boxView(req,bank.today(),req.release_at-1).available,false);
+   assert.equal(boxView(req,bank.today(),req.release_at).available,true);
+   assert.throws(()=>bank.deposit(id,10));
+   bank.request(id,true);
+   assert.equal(bank.deposit(id,10).balance,510);
+  }else{
+   bank.setDate(box.unlock_date);
+   assert.equal(bank.withdraw(id).amount,500);
+  }
+ }
+});

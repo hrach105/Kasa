@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { addDays, addMonths, boxView, validateBox, validateAmount, todayInArmenia, MAX_AMOUNT } from './domain.mjs';
+import { changeRequest, addDays, addMonths, boxView, validateBox, validateAmount, todayInArmenia, MAX_AMOUNT } from './domain.mjs';
 
 export class DemoBank {
   constructor(path = 'data/kasa.sqlite',seed=true) {
@@ -27,6 +27,9 @@ export class DemoBank {
       );
       CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
+    const columns=this.db.prepare('pragma table_info(boxes)').all();
+    if(!columns.some(c=>c.name==='mode'))this.db.exec('ALTER TABLE boxes ADD COLUMN mode TEXT');
+    if(!columns.some(c=>c.name==='release_at'))this.db.exec('ALTER TABLE boxes ADD COLUMN release_at INTEGER');
     if (!this.db.prepare("SELECT value FROM config WHERE key='initialized'").get()) this.reset();
   }
   today() { return this.db.prepare("SELECT value FROM config WHERE key='demo_date'").get()?.value || todayInArmenia(); }
@@ -75,15 +78,20 @@ export class DemoBank {
     const box=validateBox(input);
     return this.atomic(()=>{
       const id=this.insertBox(box,this.today());
+      if(box.mode)this.db.prepare('UPDATE boxes SET mode=? WHERE id=?').run(box.mode,id);
       if(input.sku)this.db.prepare('INSERT INTO store_goals VALUES (?,?)').run(id,input.sku);
       return this.getBox(id);
     });
+  }
+  request(id,cancel){
+    const release=changeRequest(this.getBox(id),cancel);
+    this.db.prepare('UPDATE boxes SET release_at=? WHERE id=?').run(release,id);
   }
   deposit(id, amount) {
     validateAmount(amount);
     return this.atomic(()=>{
       const box=this.getBox(id);
-      if(box.status!=='active') throw new Error('Այս խնայատուփն այլևս չի լիցքավորվում։');
+      if(box.status!=='active'||box.release_at) throw new Error('Այս խնայատուփն այլևս չի լիցքավորվում։');
       if(amount>box.remaining) throw new Error('Գումարը գերազանցում է նպատակին հասնելու համար անհրաժեշտ չափը։');
       if(box.balance+amount>MAX_AMOUNT) throw new Error('Գերազանցում է ցուցադրական գումարի սահմանաչափը։');
       this.addDeposit(id,amount,this.today());
@@ -95,7 +103,7 @@ export class DemoBank {
       const box=this.getBox(id);
       if(box.status==='closed') throw new Error('Խնայատուփն արդեն փակված է։');
       if(!box.available && !early) throw new Error('Ժամկետը դեռ չի լրացել։');
-      if(early && box.available) throw new Error('Օգտագործեք սովորական դուրսբերումը։');
+      if(early && (box.available||box.mode&&box.balance)) throw new Error('Օգտագործեք սովորական դուրսբերումը։');
       if(product && (early||box.sku!==product.sku||box.balance!==product.price||box.remaining))throw Error('Գնման պայմանները փոխվել են։');
       const type=early?'early_close':'withdrawal';
       if(box.balance>0) this.db.prepare('INSERT INTO transactions(box_id,type,amount,date) VALUES (?,?,?,?)').run(id,type,box.balance,this.today());

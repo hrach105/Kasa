@@ -1,5 +1,5 @@
 import {phones} from './dist/products.js';
-import {boxView,validateBox,addMonths,todayInArmenia,validateAmount} from './src/domain.mjs';
+import {changeRequest,boxView,validateBox,addMonths,todayInArmenia,validateAmount} from './src/domain.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {url,key} from './public/cloud-config.js';
 const client=createClient(url,key);
@@ -51,6 +51,13 @@ async function run(path,input){
    return save();
  }
  if(path==='/api/receipt'&&db.receipt?.token===input.token)return db.receipt;
+ if(path==='/api/request'){
+   const target=db.boxes.find(b=>b.id===input.id);
+   const release=changeRequest(target,input.cancel);
+   target.release_at=release;
+   if(db.op?.id===input.id)delete db.op;
+   return save();
+ }
  const start=path==='/api/bank/start';
  const op=start?input:db.op;
  if(!op||(!start&&op.token!==input.token))throw Error('Հարցումն այլևս ակտիվ չէ։');
@@ -60,7 +67,7 @@ async function run(path,input){
  const {kind}=op;
  const deposit=kind==='deposit';
  const amount=deposit?validateAmount(op.amount):box.balance;
- if(deposit?(view.available||amount>view.remaining):kind==='early-close'?view.available:!view.available)throw Error('Ստուգիր ժամկետը և գումարը։');
+ if(deposit?(view.status!=='active'||box.release_at||amount>view.remaining):kind==='early-close'?(view.available||box.mode&&box.balance):!view.available)throw Error('Ստուգիր ժամկետը և գումարը։');
  if(kind==='purchase'&&!phones.some(p=>p.sku===box.sku&&p.price===amount))throw Error('Գնումն անհասանելի է։');
  if(start){
    db.op={id:box.id,kind,amount,name:box.name,token:crypto.randomUUID()};

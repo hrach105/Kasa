@@ -33,14 +33,22 @@ export function validateBox(input) {
   if (!TERMS.includes(term)) throw new Error('Ընտրեք վավեր ժամկետ։');
   if (!FREQUENCIES.includes(input.frequency)) throw new Error('Ընտրեք լիցքավորման հաճախականությունը։');
   if (!CATEGORIES.includes(input.category)) throw new Error('Ընտրեք կատեգորիան։');
-  return {name, target, term, frequency:input.frequency, category:input.category};
+  if(input.mode!==undefined&&!['free','flex','fixed'].includes(input.mode))throw Error('Ընտրիր կուտակման ռեժիմը։');
+  return {mode:input.mode??null,name, target, term, frequency:input.frequency, category:input.category};
 }
-export function boxView(box, today) {
+export function changeRequest(box,cancel,now=Date.now()){
+  if(!box||box.closed_at||box.mode!=='flex'||!box.balance||Boolean(box.release_at)!==cancel)throw Error('Հայտի կարգավիճակը փոխվել է։ Թարմացրու էջը։');
+  return cancel?null:now+48*3600000;
+}
+export function boxView(box, today, now=Date.now()) {
+  const available=!box.closed_at&&(box.mode==='free'||(box.mode==='flex'?Boolean(box.release_at&&now>=box.release_at):today>=box.unlock_date));
+  const pending=!!(box.mode==='flex'&&box.release_at&&!available&&!box.closed_at);
+
   const daysLeft = Math.max(0, daysBetween(today, box.unlock_date));
   const windowEnd = addDays(box.unlock_date, 7);
   const saved = box.closed_at ? (box.deposited ?? 0) : box.balance;
   const remaining = Math.max(0, box.target - saved);
   const count = Math.max(1, Math.ceil(daysLeft / (box.frequency === 'weekly' ? 7 : 1)));
   const status = box.closed_at ? 'closed' : today < box.unlock_date ? 'active' : today < windowEnd ? 'ready' : 'expired';
-  return { ...box, daysLeft, windowEnd, status, saved, remaining, suggested: status==='active' ? Math.ceil(remaining / count) : 0, progress: remaining ? Math.min(99, Math.round(saved / box.target * 100)) : 100, available: !box.closed_at && today >= box.unlock_date };
+  return { ...box, daysLeft, windowEnd, status, saved, remaining, suggested: status==='active' ? Math.ceil(remaining / count) : 0, progress: remaining ? Math.min(99, Math.round(saved / box.target * 100)) : 100, available,pending };
 }

@@ -53,15 +53,18 @@ const server=http.createServer(async(req,res)=>{
           }
           return json(res,201,bank.create(input));
         }
+        if(path==='/api/request'){
+          bank.request(input.id,input.cancel);pending.delete(user);return json(res,200,{});
+        }
         if(path==='/api/bank/start'){
           const box=bank.getBox(input.id);
           const kind=input.kind;
           const product=phones.find(p=>p.sku===box.sku);
           const amount=kind==='deposit'?input.amount:box.balance;
           if(!['deposit','withdraw','early-close','purchase'].includes(kind)||box.status==='closed')throw Error('Գործարքն անհասանելի է։');
-          if(kind==='deposit'&&(!Number.isSafeInteger(amount)||amount<1||amount>box.remaining||box.status!=='active'))throw Error('Ստուգիր լիցքավորման գումարը։');
+          if(kind==='deposit'&&(!Number.isSafeInteger(amount)||amount<1||amount>box.remaining||box.release_at||box.status!=='active'))throw Error('Ստուգիր լիցքավորման գումարը։');
           if(kind==='purchase'&&(!product||!box.available||box.remaining||amount!==product.price))throw Error('Գնումը դեռ հասանելի չէ։');
-          if(kind==='withdraw'&&!box.available||kind==='early-close'&&box.available)throw Error('Թարմացրու էջը։');
+          if(kind==='withdraw'&&!box.available||kind==='early-close'&&(box.available||box.mode&&box.balance))throw Error('Թարմացրու էջը։');
           const token=randomUUID();
           pending.set(user,{token,kind,id:box.id,name:box.name,amount,balance:box.balance,product,expires:Date.now()+300000});
           return json(res,200,{token});
