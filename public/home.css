@@ -107,7 +107,7 @@ h1{font-size:clamp(29px,8.5vw,43px);margin:16px 0}
 #calc button:hover{background:#383e60}
 @media(max-width:760px){.hero h1{font-size:clamp(24px,7.2vw,38px)}#account .primary{font-size:12px;padding-inline:9px}}
 #goals,#faq{padding:54px 4% 0}
-#goals h2,#faq h2,#partners h2{font-size:clamp(22px,2.4vw,31px);margin-bottom:10px}
+#goals h2,#faq h2{font-size:clamp(22px,2.4vw,31px);margin-bottom:10px}
 #goals p{margin:0 0 24px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .choices button{background:white;border:1px solid #e0e2ea;border-radius:16px;overflow:hidden;text-align:left;padding-bottom:20px;transition:transform .2s}
@@ -118,14 +118,6 @@ h1{font-size:clamp(29px,8.5vw,43px);margin:16px 0}
 .choices b,.choices span{display:block;margin:16px 20px 0;font-size:18px}
 .choices b:after{content:"↗";float:right}
 .choices span{margin-top:4px;font-size:14px;font-weight:400;color:#59617b}
-#partners{background:linear-gradient(115deg,#181b2c,#343958);color:white;display:grid;grid-template-columns:1.2fr 1fr;gap:8%;align-items:center;padding:5%;border-radius:22px}
-#partners h2{color:white;margin-top:10px}
-#partners p{color:#dce0f3;margin:12px 0 24px}
-#partners small{color:#ffd35c}
-#partners .primary{background:white;color:#212339}
-.partner-demo{border:1px solid #ffffff40;border-radius:16px;background:#ffffff0c;padding:26px}
-.partner-demo strong{font:bold 32px Arial;letter-spacing:-2px;margin-right:16px}
-.partner-demo i{color:#ffd35c}
 #faq{padding-bottom:52px}
 #faq details{border-bottom:1px solid #dce0e9;padding:18px 0}
 #faq summary{cursor:pointer;font-weight:600;list-style:none}
@@ -143,23 +135,28 @@ nav a{font-size:13px}
 .choices svg{height:100%;grid-row:span 2}
 .choices b,.choices span{margin:12px 10px 0;font-size:14px}
 .choices span{margin:3px 10px 12px;font-size:12px}
-#partners{padding:24px 18px}
-.partner-demo{padding:16px}
 #goals,#faq{padding-top:32px}
-#partners .primary{font-size:13px;padding:13px}
 }
 @media(max-width:620px){header nav{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;white-space:normal}header nav a{font-size:12px}}
 
-#partners{display:block;padding:4%;background:linear-gradient(120deg,#191c30,#343955)}
-
-.partner-layout{display:grid;grid-template-columns:minmax(200px,26%) 1fr;gap:6%;align-items:center;margin-top:24px}
-.p-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
-.partner-layout:has(.p-tile:nth-child(2)){display:block}
-#partners .p-tile{display:block;border-radius:14px;background:#fff;color:#535975;font-size:13px;text-align:center;padding:26px 10px}
-.p-tile div{display:flex;align-items:center;justify-content:center;gap:7px;font:800 28px Arial;letter-spacing:-1px;margin-bottom:10px}
-.invite h3{color:white;font-size:22px;margin:0}
-#partners .invite p{margin:6px 0 12px}
-.invite a{color:#ffda78;font-size:14px}
-.invite a:hover{text-decoration:underline}
-.p-list:has(.p-tile:nth-child(2))+.invite{margin-top:24px}
-@media(max-width:680px){#partners{padding:24px 18px}.partner-layout{grid-template-columns:1fr;gap:20px}.p-list:has(:only-child){max-width:215px}.invite h3{font-size:18px}#partners .invite p{font-size:14px}}
+#partners,#cooperation{display:flex;align-items:center;gap:28px;padding:24px 4%;background:white;border:1px solid #e4e5ec;border-radius:16px;scroll-margin-top:18px}
+#partners h2,#cooperation h2{font-size:21px;margin:0}
+.p-list{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.p-tile{display:grid;justify-items:center;gap:4px;padding:8px 16px;border-radius:10px;color:#565d73;font-size:12px;font-weight:500}
+.p-tile:hover,.p-tile:focus-visible{background:#f2f2fa}
+.p-tile div{display:flex;align-items:center;gap:5px;font:800 24px Arial;letter-spacing:-1px}
+.join{margin-left:auto;font-size:14px;color:#414585}
+#partners:has(.p-tile:nth-child(2)){flex-wrap:wrap}
+.p-list:has(.p-tile:nth-child(2)){order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+#cooperation{justify-content:space-between;background:#eeeefa;border:none;margin-bottom:24px}
+#cooperation p{margin:6px 0 0;font-size:14px}
+#cooperation a{flex:none;font-size:14px}
+@media(max-width:850px){
+#partners,#cooperation{flex-wrap:wrap;gap:14px;padding:18px}
+#partners h2,#cooperation h2{font-size:17px}
+.join{font-size:12px}
+.p-list{order:3;flex-basis:100%}
+.p-list:has(.p-tile:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-tile{padding:6px 0}
+#cooperation a{font-size:13px;padding:11px}
+}
