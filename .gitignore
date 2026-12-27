@@ -12,3 +12,10 @@ supabase/.temp/
 
 dist/
 .vercel/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+.env.local
+*.tsbuildinfo

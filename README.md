@@ -1,55 +1,11 @@
-# KASA — Digital Savings MVP
+# ImDram
 
-Հայերեն ինտերֆեյսով լոկալ աշխատող տեխնիկական Demo՝ առանց իրական վճարումների։
+Next.js Pages Router, React, TypeScript and Supabase. Deposits are simulated. No real money moves.
 
-## Գործարկում Windows-ում
+Use Node.js 24 and run `npm ci` followed by `npm run dev`. Local development also uses the hosted Supabase project configured in lib/cloud.ts. Use test accounts only. Keep row-level security enabled.
 
-1. ZIP-ը բացիր Desktop-ում։
-2. Բացիր KASA թղթապանակը VS Code-ով։
-3. Տեղադրիր Node.js 22.13 կամ ավելի նոր տարբերակ (առաջարկվում է Node.js 24 LTS)։
-4. Terminal-ում գործարկիր՝
+Run `npm test`, `npm run typecheck` and `npm run build` before publishing. Use `npm start` to serve the production build.
 
-```bash
-npm start
-```
+Pages live under pages/ with browser interactions in client/. See next.config.ts for legacy HTML redirects. Product routes use lib/products.ts. The shop widget and service worker remain standalone scripts in public/.
 
-5. Բացիր `http://localhost:3000`։ Կարող ես նաև գործարկել `start-windows.bat` ֆայլը։
-
-Կախվածություններ չկան, ուստի npm install անհրաժեշտ չէ։ Տվյալների SQLite բազան ավտոմատ ստեղծվում է `data/kasa.sqlite` հասցեում։ Կոդի փոփոխությունները հետևելու համար՝ `npm run dev`։
-
-## Ներառված հնարավորություններ
-
-- Dashboard, մնացորդներ, վիճակագրություն, շաբաթական գրաֆիկ։
-- 1, 3, 6 և 12 ամսվա խնայատուփ, օրական կամ շաբաթական գումարի հաշվիչ՝ օրացուցային ժամկետների հիման վրա։
-- Վիրտուալ լիցքավորում, գործարքների պատմություն։
-- Ժամկետից հետո 7-օրյա պատուհան, դուրսբերում և շուտ փակելու սիմուլյացիա։
-- Եթե պատուհանն ավարտվում է, մնացորդը չի կորչում, և հնարավոր է դուրս բերել։
-- Հատուկ Demo ամսաթվի փոփոխում՝ ժամկետը և դուրսբերումը փորձարկելու համար։
-- Գործընկերային ապրանքների ցուցադրական կատալոգ։
-- SQLite պահպանում, Backend ստուգումներ և ավտոմատ թեստեր։
-
-## Կառուցվածք
-
-- `server.mjs` — Node.js HTTP backend, REST API։
-- `src/domain.mjs` — խնայատուփի հաշվարկներ, սահմանափակումներ, օրացույց։
-- `src/database.mjs` — SQLite DemoBank adapter։
-- `public/` — HTML, CSS և JavaScript frontend։
-- `test/` — հաշվարկների և ֆինանսական սիմուլյացիայի թեստեր։
-
-```bash
-npm test
-```
-
-## API
-
-- GET /api/state
-- POST /api/boxes — name, target, category, term, frequency
-- POST /api/boxes/:id/deposit — amount
-- POST /api/boxes/:id/withdraw
-- POST /api/boxes/:id/early-close
-- POST /api/demo/date — date (YYYY-MM-DD)
-- POST /api/demo/reset
-
-## Կարևոր
-
-Սա միայն լոկալ, մեկ փորձնական օգտատիրոջ Demo է։ Auth/KYC, բանկային հաշիվ, իրական վճարումներ, ավտոմատ լիցքավորում, խանութների պայմանագրեր կամ Ameriabank API դեռ ինտեգրված չեն։ Ոչ մի անձնական կամ վճարային տվյալ մի մուտքագրիր։ Սերվերը լսում է միայն localhost-ում։ Արտադրական փուլում անհրաժեշտ է իրական authentication, օգտահաշիվների մեկուսացում, բանկի հաստատած API և համապատասխան իրավական/անվտանգության ստուգումներ։ Բանկը պետք է մնա իրական գումարի և գործարքի հաստատման աղբյուր։
+Set CRON_SECRET and PUSH_PRIVATE in the deployment environment for the scheduled /api/reminders endpoint. See vercel.json for the UTC schedule. Never commit private keys.

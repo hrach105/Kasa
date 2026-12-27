@@ -1,7 +1,6 @@
 {
-  "framework": null,
-  "buildCommand": "node build-demo.mjs",
-  "outputDirectory": "dist",
+  "framework": "nextjs",
+  "outputDirectory": ".next",
   "crons": [
     {
       "path": "/api/reminders",

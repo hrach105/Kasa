@@ -11,7 +11,7 @@
       const frame=document.createElement('iframe');
       frame.title='ImDram';
       frame.style.cssText='display:block;width:100%;height:min(510px,85vh);border:none';
-      frame.src=origin+'/plan.html?widget=1&sku='+encodeURIComponent(slot.dataset.kasa);
+      frame.src=origin+'/plan?widget=1&sku='+encodeURIComponent(slot.dataset.kasa);
       modal.append(frame);
       document.body.append(modal);
       function close(e){
