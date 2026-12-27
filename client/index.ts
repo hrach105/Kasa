@@ -70,9 +70,17 @@ export async function mount() {
   );
   calc.oninput = calculate;
   calculate();
+  async function route(path: string) {
+    if (path === "/dashboard") {
+      const { data } = await (await demoRequest("/api/role")).json();
+      if (data === "admin") path = "/admin";
+      if (data === "partner") path = "/partner/dashboard";
+    }
+    location.assign(path);
+  }
   function openForm(create, path = "/dashboard") {
     destination = path;
-    if (user) return location.assign(path);
+    if (user) return route(path);
     register = create;
     const name = auth.elements.name;
     name.required = create;
@@ -122,7 +130,7 @@ export async function mount() {
           "Ստուգիր էլ․ փոստդ։ Հաստատիր հասցեդ ստացված հղումով, հետո մուտք գործիր։";
         return;
       }
-      location.assign(destination);
+      await route(destination);
     } catch (err) {
       $("[role=alert]").textContent = err.message;
     } finally {
@@ -134,6 +142,15 @@ export async function mount() {
   };
   ({ user } = await (await demoRequest("/api/me")).json());
   const params = new URLSearchParams(location.search);
+  if (params.get("from") === "partner")
+    return openForm(false, "/partner/dashboard");
+  if (
+    user &&
+    location.pathname === "/login" &&
+    !params.has("from") &&
+    !params.has("sku")
+  )
+    return route("/dashboard");
   if (params.get("from") === "admin") {
     openForm(false, "/admin");
     return;

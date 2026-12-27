@@ -57,12 +57,42 @@ async function run(path, input) {
   } = await auth.getSession();
   const user = session?.user;
   if (!user) {
-    if (path === "/api/me" || path === "/api/admin") return { user: null };
+    if (path === "/api/me" || path === "/api/admin" || path === "/api/partner")
+      return { user: null };
     throw Error("Նախ մուտք գործիր։");
   }
   if (owner && owner !== user.id)
     throw Error("Հաշիվը փոխվել է։ Թարմացրու էջը։");
   owner = user.id;
+  if (path === "/api/role") {
+    const [o, s] = await Promise.all([
+      client.rpc("imdram_is_owner"),
+      client.rpc("imdram_store"),
+    ]);
+    return { data: o.data ? "admin" : s.data ? "partner" : "user" };
+  }
+  if (
+    path === "/api/partner" ||
+    path === "/api/manage" ||
+    path === "/api/product-status"
+  ) {
+    const { data, error } = await (path === "/api/manage"
+      ? client.rpc("imdram_manage", input)
+      : path === "/api/product-status"
+        ? client.rpc("imdram_set_product", input)
+        : client.rpc("imdram_partner_report"));
+    if (error)
+      throw Error(
+        error.code === "P0002"
+          ? "Հաստատված հաշիվ չի գտնվել։"
+          : error.code === "23505"
+            ? "Այս հաշիվն արդեն կցված է խանութի։"
+            : error.message === "Owner"
+              ? "Գլխավոր ադմինին խանութ կցել հնարավոր չէ։"
+              : "Հասանելիություն չկա կամ հարցումը ձախողվեց։",
+      );
+    return { data };
+  }
   if (path === "/api/admin" || path === "/api/owner") {
     const { data, error } = await client.rpc(
       path === "/api/admin" ? "imdram_report" : "imdram_is_owner",
@@ -135,6 +165,16 @@ async function run(path, input) {
   }
   if (path === "/api/boxes") {
     const box = validateBox(input);
+    if (input.sku && phones.some((p) => p.sku === input.sku)) {
+      const { data, error } = await client.rpc("imdram_available", {
+        product: input.sku,
+      });
+      if (error) throw Error("Չհաջողվեց ստուգել ապրանքը։ Փորձիր կրկին։");
+      if (!data)
+        throw Error(
+          "Խանութը դադարեցրել է այս ապրանքի համար նոր խնայատուփերի բացումը։",
+        );
+    }
     db.boxes.unshift({
       ...box,
       sku: phones.find((p) => p.sku === input.sku)?.sku,

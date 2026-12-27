@@ -997,12 +997,14 @@ export async function mount() {
   request("/api/me")
     .then(async ({ user }) => {
       if (!user) return location.replace("/login");
-      request("/api/owner")
+      request("/api/role")
         .then(({ data }) => {
-          if (data)
+          if (data === "admin" || data === "partner")
             $("#logout").insertAdjacentHTML(
               "beforebegin",
-              '<a class="link-btn" href="/admin">Վիճակագրություն</a>',
+              data === "partner"
+                ? '<a class="link-btn" href="/partner/dashboard">Իմ խանութը</a>'
+                : '<a class="link-btn" href="/admin">Վիճակագրություն</a>',
             );
         })
         .catch(() => {});
