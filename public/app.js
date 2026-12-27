@@ -295,6 +295,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 route();
 request('/api/me').then(async ({user})=>{
   if(!user)return location.replace('/?login=1');
+  request('/api/owner').then(({data})=>{
+    if(data)$('#logout').insertAdjacentHTML('beforebegin','<a class="link-btn" href="/admin.html">Վիճակագրություն</a>');
+  }).catch(()=>{});
   $('.user strong').textContent=user.name;
   $('.avatar').textContent=user.name[0].toUpperCase();
   catalog=await request("/api/phones").catch(()=>[]);

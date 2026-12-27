@@ -13,6 +13,8 @@ const phones=await (await fetch('/api/phones')).json();
 const phone=phones.find(p=>p.sku===new URLSearchParams(location.search).get('sku'));
 $('h2').textContent=phone?.name||'Ապրանքը չի գտնվել։';
 if(phone){
+  if(new URLSearchParams(location.search).get('widget')==='1'&&window.parent!==window)
+    fetch('/api/open',{method:'POST',body:JSON.stringify({sku:phone.sku})}).catch(()=>{});
   $('form').hidden=false;
   $('b').textContent=phone.price.toLocaleString('en-US')+' ֏';
   function update(){

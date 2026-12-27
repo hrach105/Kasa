@@ -77,6 +77,7 @@ auth.onsubmit=async e=>{
 window.onpageshow=e=>{if(e.persisted)location.reload()};
 ({user}=await (await fetch('/api/me')).json());
 const params=new URLSearchParams(location.search);
+if(params.get('from')==='admin')openForm(false,'/admin.html');
 if(params.has('sku')){
   const query=new URLSearchParams({sku:params.get('sku'),term:params.get('term')||'6'});
   openForm(true,'/dashboard.html?'+query);

@@ -6,6 +6,10 @@ const client=createClient(url,key);
 const auth=client.auth;
 let owner;
 async function run(path,input){
+ if(path==='/api/open'){
+   await client.rpc('imdram_open',{product:input.sku});
+   return {};
+ }
  if(path==='/api/phones')return phones;
  if(path==='/api/logout'){
    const {error}=await auth.signOut({scope:'local'});
@@ -15,18 +19,23 @@ async function run(path,input){
  if(path==='/api/register'||path==='/api/login'){
    const signup=path==='/api/register';
    const credentials={email:input.email.trim(),password:input.password};
-   const {data,error}=signup?await auth.signUp({...credentials,options:{data:{name:input.name.trim().slice(0,60)}}}):await auth.signInWithPassword(credentials);
+   const {data,error}=signup?await auth.signUp({...credentials,options:{data:{name:input.name.trim().slice(0,60),imdram_origin:phones.find(p=>p.sku===new URLSearchParams(location.search).get("sku"))?.sku}}}):await auth.signInWithPassword(credentials);
    if(error)throw Error(error.status===429?'Չափազանց շատ փորձեր։ Փորձիր ավելի ուշ։':signup?'Ստուգիր էլ․ հասցեն ու գաղտնաբառը։':'Ստուգիր մուտքի տվյալները և հաստատիր էլ․ հասցեդ։');
    return {confirm:!data.session};
  }
  const {data:{session}}=await auth.getSession();
  const user=session?.user;
  if(!user){
-   if(path==='/api/me')return {user:null};
+   if(path==='/api/me'||path==='/api/admin')return {user:null};
    throw Error('Նախ մուտք գործիր։');
  }
  if(owner&&owner!==user.id)throw Error('Հաշիվը փոխվել է։ Թարմացրու էջը։');
  owner=user.id;
+ if(path==='/api/admin'||path==='/api/owner'){
+   const {data,error}=await client.rpc(path==='/api/admin'?'imdram_report':'imdram_is_owner');
+   if(error)throw Error('Այս էջը հասանելի է միայն սեփականատիրոջը։');
+   return {data};
+ }
  if(path==='/api/me')return {user:{name:String(user.user_metadata?.name||user.email.split('@')[0])}};
  if(path==='/api/push'){
    const table=()=>client.from('imdram_push');
