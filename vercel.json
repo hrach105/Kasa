@@ -1,1 +1,11 @@
-{"framework":null,"buildCommand":"node build-demo.mjs","outputDirectory":"dist"}
+{
+  "framework": null,
+  "buildCommand": "node build-demo.mjs",
+  "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/reminders",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

@@ -61,3 +61,7 @@ summary{cursor:pointer;padding:8px 0}
 .modes input{width:16px;height:16px;margin:2px 0;accent-color:#383c62;flex:none}
 .modes b{display:block;color:#22263d;font-size:14px}
 .mode-action{margin-top:10px;white-space:normal;height:auto;padding:11px}
+.weekly{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#f0f0fc;padding:16px 18px;border-radius:13px;margin-bottom:20px;overflow-wrap:anywhere}
+.weekly p,.weekly span{font-size:13px;line-height:1.6;color:#444967;margin:5px 0 0}
+.weekly button{font-size:13px}
+.weekly>div{flex:1 1 290px}

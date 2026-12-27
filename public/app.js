@@ -62,7 +62,7 @@ function boxCard(b){
   return `<article class="saving-card">
     ${visual}<div class="card-top">${phone?'<span class="merchant">mobi<i>.</i></span>':cat(b)}<span class="status ${b.status}">${b.pending?'Սպասման մեջ':b.available&&b.balance?names.ready:b.mode==='flex'?closed?names.closed:names.active:names[b.status]}</span></div>
     <h3>${esc(b.name)}</h3>${b.sku?'<a class="link-btn" href="/store.html#'+esc(b.sku)+'">Դիտել ապրանքը ↗</a>':''}
-    <div class="term">${b.mode?modes[b.mode][0]+' · ':''}${access(b)}</div>
+    <div class="term">${b.mode?modes[b.mode][0]+' · ':''}${access(b)}${weekly(b)?'<br>Ամեն '+weekdays[weekday(b.start_date)]:''}</div>
     <div class="amount-row"><b>${money(b.saved)}</b><span>/ ${money(b.target)}</span></div>
     <div class="progress"><div style="width:${b.progress}%"></div></div>
     <div class="progress-info"><span>${b.progress}%</span><span>${closed?'Կուտակված':b.remaining?'Մնում է '+money(b.remaining):'Հավաքված է'}</span></div>
@@ -119,12 +119,64 @@ function settings(){
   return heading('Կարգավորումներ','Փորձարկիր ImDram-ի ֆինանսական հոսքերը առանց իրական վճարումների։')+
   '<div class="notice">Տվյալները պահվում են այս համակարգչի SQLite բազայում։ Բանկային հաշիվներ, քարտեր և իրական դրամական միջոցներ չեն օգտագործվում։</div><div class="settings-grid"><section class="panel"><h2>Փորձնական ամսաթիվ</h2><p>Փոխիր սիմուլյացիայի օրը՝ ստուգելու ժամկետի ավարտը, 7-օրյա պատուհանը և դուրսբերումը։</p><form id="dateForm"><div class="field"><label for="demoDate">Ընթացիկ ամսաթիվ</label><input type="date" id="demoDate" name="date" required value="'+state.today+'"></div><button class="btn primary" type="submit">Փոխել ամսաթիվը</button><button class="btn secondary" type="button" data-action="advance-date">＋ 30 օր</button></form></section><section class="panel"><h2>Demo տվյալների մաքրում</h2><p>Ջնջում է բոլոր ներկայիս փորձնական խնայատուփերն ու գործարքները այս հաշվից։</p><button class="btn danger" data-action="reset">Մաքրել տվյալները</button></section><section class="panel"><h2>Բանկային ինտեգրում</h2><p>Այս պահին օգտագործվում է տեղական DemoBank adapter։ Հետագա փուլում այն պետք է փոխարինվի բանկի հաստատված API ինտեգրմամբ։</p><span class="status active">Demo · offline</span></section></div>';
 }
+const weekdays=['կիրակի','երկուշաբթի','երեքշաբթի','չորեքշաբթի','հինգշաբթի','ուրբաթ','շաբաթ'];
+const weekday=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const weekly=b=>b.frequency==='weekly'&&!b.closed_at&&!b.release_at&&b.remaining>0&&b.status==='active';
+function reminderPanel(){
+ const boxes=state.boxes.filter(weekly);
+ if(page!=='settings'&&(!['dashboard','boxes'].includes(page)||!boxes.length))return '';
+ const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Yerevan',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const due=boxes.filter(b=>b.start_date<now&&now<b.unlock_date&&weekday(now)===weekday(b.start_date)&&!state.transactions.some(t=>t.box_id===b.id&&t.date===now&&t.type==='deposit'));
+ return `<aside class="weekly"><div><strong>Շաբաթական հիշեցումներ</strong>
+ <p>Ամեն շաբաթ՝ խնայատուփը բացելու օրը, Երևանի ժամանակով առավոտյան 10–11-ին։</p>
+ ${due.map(b=>`<p><b>Այսօր լիցքավորման օրն է · ${esc(b.name)}</b> <button class="link-btn" data-action="deposit" data-id="${b.id}">Ավելացնել ${money(b.suggested)} →</button></p>`).join('')}
+ <span id="push-msg" role="status"></span></div><button hidden id="push-toggle" class="btn secondary"></button></aside>`;
+}
+let deviceEnabled=false;
+async function preparePush(){
+ const button=$('#push-toggle'),msg=$('#push-msg');
+ if(!button)return;
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){
+   msg.textContent='Սարքի ծանուցումները հասանելի չեն։ iPhone-ում կայքն ավելացրու գլխավոր էկրանին և բացիր այնտեղից։';return;
+ }
+ function label(){button.hidden=false;button.disabled=false;button.textContent=deviceEnabled?'Անջատել այս սարքում':'Միացնել այս սարքում'}
+ try{
+   await navigator.serviceWorker.register('/sw.js');
+   const reg=await navigator.serviceWorker.ready;
+   let sub=await reg.pushManager.getSubscription();
+   deviceEnabled=sub? (await request('/api/push',{action:'check',endpoint:sub.endpoint})).enabled:false;
+   label();
+   button.onclick=async()=>{
+    button.disabled=true;
+    try{
+     if(deviceEnabled){
+       await request('/api/push',{action:'disable',endpoint:sub.endpoint});
+       deviceEnabled=false;await sub.unsubscribe();sub=null;
+       msg.textContent='Ծանուցումներն անջատված են։';
+     }else{
+       if(await Notification.requestPermission()!=='granted'){
+        msg.textContent='Թույլատրիր ծանուցումները բրաուզերի կայքի կարգավորումներում։';return;
+       }
+       if(sub)await sub.unsubscribe();
+       const {publicKey}=await import('/push-key.js');
+       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey});
+       await request('/api/push',{action:'enable',...sub.toJSON()});
+       deviceEnabled=true;
+       msg.textContent='Միացված է այս սարքի բոլոր շաբաթական խնայատուփերի համար։';
+     }
+    }catch{msg.textContent='Չհաջողվեց փոխել ծանուցումները։ Կրկին փորձիր։'}
+    finally{label()}
+   };
+ }catch{msg.textContent='Սարքի ծանուցումները հասանելի չեն։'}
+}
 function render(){
   $('#main-nav').innerHTML=Object.entries(pages).map(([key,[icon,label]])=>'<button data-page="'+key+'" class="'+(key===page?'active':'')+'" '+(key===page?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+glyph(key)+'</span>'+label+'</button>').join('');
   $('#top-page').textContent=pages[page][1];
   if(!state)return;
   $('#demo-today').textContent=formatDate(state.today);
   content.innerHTML=({dashboard,boxes,history,market,settings}[page])();
+  content.insertAdjacentHTML('afterbegin',reminderPanel());
+  preparePush();
   if(page==='settings')$('#dateForm').addEventListener('submit',async e=>{e.preventDefault();await mutation('/api/demo/date',{date:new FormData(e.target).get('date')},'Ամսաթիվը թարմացվեց։');});
 }
 function showDialog(title,sub,body){
@@ -155,7 +207,7 @@ function createDialog(prefill={}){
     const f=new FormData(form),end=month(state.today,Number(f.get('term'))),days=Math.round((Date.parse(end)-Date.parse(state.today))/86400000);
     const weekly=f.get('frequency')==='weekly';$('#preview-label').textContent=weekly?'Շաբաթական մոտ':'Օրական մոտ';
     $('#preview-amount').textContent=money(Math.ceil((Number(f.get('target'))||0)/Math.max(1,Math.ceil(days/(weekly?7:1)))));
-    $('#preview-date').textContent='Ավարտի ամսաթիվ՝ '+formatDate(end)+'։';
+    $('#preview-date').textContent='Ավարտի ամսաթիվ՝ '+formatDate(end)+'։'+(weekly?' Լիցքավորում՝ ամեն '+weekdays[weekday(state.today)]+'։':'');
   }
   form.addEventListener('input',update);update();
   form.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(form);await mutation('/api/boxes',{mode:f.get('mode'),sku:prefill.sku,name:f.get('name'),category:f.get('category'),target:Number(f.get('target')),term:Number(f.get('term')),frequency:f.get('frequency')},'Խնայատուփը ստեղծվեց։',form);});
@@ -233,7 +285,12 @@ $('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('o
 $('#settings-shortcut').addEventListener('click',()=>go('settings'));
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 window.addEventListener('hashchange',route);
-$('#logout').onclick=async()=>{await request('/api/logout',{});location.replace('/')};
+$('#logout').onclick=async()=>{
+ try{
+   const sub=await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+   if(sub){await sub.unsubscribe();await request('/api/push',{action:'disable',endpoint:sub.endpoint});}
+ }catch{}
+ await request('/api/logout',{});location.replace('/')};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 route();
 request('/api/me').then(async ({user})=>{

@@ -28,6 +28,16 @@ async function run(path,input){
  if(owner&&owner!==user.id)throw Error('Հաշիվը փոխվել է։ Թարմացրու էջը։');
  owner=user.id;
  if(path==='/api/me')return {user:{name:String(user.user_metadata?.name||user.email.split('@')[0])}};
+ if(path==='/api/push'){
+   const table=()=>client.from('imdram_push');
+   const endpoint=input.endpoint;
+   const action=input.action;
+   const result=action==='disable'?await table().delete().eq('endpoint',endpoint):
+     action==='enable'?await table().insert({endpoint,keys:input.keys}):
+     await table().select('endpoint').eq('endpoint',endpoint).maybeSingle();
+   if(result.error)throw Error('Չհաջողվեց թարմացնել հիշեցումները։');
+   return {enabled:action==='enable'||(action==='check'&&!!result.data)};
+ }
  const table=()=>client.from('imdram_demo');
  const {data:row,error}=await table().select('payload,revision').eq('owner',owner).maybeSingle();
  if(error)throw error;
